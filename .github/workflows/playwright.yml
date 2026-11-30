@@ -1,5 +1,8 @@
 name: Playwright tests
 
+# The QA Forge extension finds its run by this name (it sends a unique run_label).
+run-name: ${{ inputs.run_label || format('Playwright tests ({0})', github.event_name) }}
+
 on:
   # Button in GitHub (Actions tab) and the API the QA Forge extension calls.
   workflow_dispatch:
@@ -12,8 +15,16 @@ on:
         description: 'Optional raw grep, overrides suite (e.g. "@home|@search")'
         required: false
         default: ''
+      grep_invert:
+        description: 'Optional: exclude tests matching this (QA Forge sends "@destructive|@payment" for production)'
+        required: false
+        default: ''
       base_url:
         description: 'Optional BASE_URL override (e.g. staging)'
+        required: false
+        default: ''
+      run_label:
+        description: 'Set by QA Forge to find this run (leave empty)'
         required: false
         default: ''
   pull_request:
@@ -24,8 +35,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: playwright-${{ github.ref }}-${{ github.event.inputs.suite || 'auto' }}
-  cancel-in-progress: true
+  # Each QA Forge run has its own label, so runs never cancel each other.
+  group: playwright-${{ github.ref }}-${{ inputs.run_label || github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -47,7 +59,7 @@ jobs:
     env:
       CI: 'true'
       # Empty → baseUrl from qa-forge.project.json
-      BASE_URL: ${{ github.event.inputs.base_url || vars.BASE_URL }}
+      BASE_URL: ${{ inputs.base_url || vars.BASE_URL }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
       TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -60,19 +72,35 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
 
+      # Inputs are passed as environment variables, never pasted into the script,
+      # so a crafted suite name or grep can't run shell commands.
       - name: Resolve grep
         id: pick
         shell: bash
+        env:
+          RAW_GREP: ${{ inputs.grep }}
+          SUITE: ${{ inputs.suite || 'sanity' }}
         run: |
-          RAW="${{ github.event.inputs.grep }}"
-          SUITE="${{ github.event.inputs.suite || 'sanity' }}"
-          if [ -n "$RAW" ]; then GREP="$RAW";
-          else GREP=$(node -e "const s=require('./suites.json').suites['$SUITE']; if(!s){console.error('Unknown suite $SUITE');process.exit(1)}; console.log(s.grep)"); fi
-          echo "grep=$GREP" >> "$GITHUB_OUTPUT"
+          if [ -n "$RAW_GREP" ]; then GREP="$RAW_GREP"
+          else GREP=$(node -e 'const s=require("./suites.json").suites[process.env.SUITE]; if(!s){console.error("Unknown suite: "+process.env.SUITE);process.exit(1)} console.log(s.grep)'); fi
+          {
+            echo "grep<<QA_FORGE_EOF"
+            echo "$GREP"
+            echo "QA_FORGE_EOF"
+          } >> "$GITHUB_OUTPUT"
           echo "Running grep: $GREP"
 
       - name: Run tests
-        run: npx playwright test --grep "${{ steps.pick.outputs.grep }}"
+        shell: bash
+        env:
+          GREP: ${{ steps.pick.outputs.grep }}
+          GREP_INVERT: ${{ inputs.grep_invert }}
+        run: |
+          if [ -n "$GREP_INVERT" ]; then
+            npx playwright test --grep "$GREP" --grep-invert "$GREP_INVERT"
+          else
+            npx playwright test --grep "$GREP"
+          fi
 
       - name: Summarize
         if: always()
@@ -86,4 +114,6 @@ jobs:
           path: |
             results/
             playwright-report/
+            test-results/
           retention-days: 14
+          if-no-files-found: warn
