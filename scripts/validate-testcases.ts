@@ -30,6 +30,7 @@ type TestCase = {
   suites: string[];
   automation: string;
   spec?: string;
+  recording?: string;
 };
 
 // Project test cases, plus each example's own set (ids are unique per folder group).
@@ -67,6 +68,7 @@ function checkGroup(groupFiles: string[]): void {
     seen.set(tc.id, rel);
     if (path.basename(file, '.json') !== tc.id) errors.push(`${rel}: file name should be ${tc.id}.json`);
   
+    if (tc.recording && !fs.existsSync(path.join(root, tc.recording))) errors.push(`${rel}: recording not found → ${tc.recording}`);
     if (tc.automation !== 'automated' || !tc.spec) continue;
     const specPath = path.join(root, tc.spec);
     if (!fs.existsSync(specPath)) {
