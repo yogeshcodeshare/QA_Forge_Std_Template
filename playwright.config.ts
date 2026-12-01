@@ -24,7 +24,8 @@ export default defineConfig({
     locale: env.locale,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // PW_VIDEO=off: the QA Forge Runner sets it when Playwright's video recorder (ffmpeg) isn't installed on a PC.
+    video: process.env.PW_VIDEO === 'off' ? 'off' : 'retain-on-failure',
     actionTimeout: 15_000,
     navigationTimeout: 45_000,
   },
