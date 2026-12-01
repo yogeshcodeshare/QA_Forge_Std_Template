@@ -30,7 +30,9 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // PW_CHANNEL=chrome runs in the installed Google Chrome (QA Forge Runner sets it when Playwright's
+    // own Chromium can't start on a PC, or when you choose "Use my installed Chrome").
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) } },
     {
       name: 'mobile-chrome',
       use: { ...devices['Pixel 7'] },
