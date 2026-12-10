@@ -14,9 +14,10 @@ export async function visualStep<T>(page: Page, title: string, body: () => Promi
       return await body();
     } finally {
       if (env.stepScreenshots && !page.isClosed()) {
-        const shot = await page.screenshot({ fullPage: false }).catch(() => undefined);
+        // JPEG: 5-10x smaller than PNG, so reports and the QA Forge panel can carry every step's picture.
+        const shot = await page.screenshot({ fullPage: false, type: 'jpeg', quality: 70 }).catch(() => undefined);
         if (shot) {
-          await test.info().attach(`step: ${title}`, { body: shot, contentType: 'image/png' });
+          await test.info().attach(`step: ${title}`, { body: shot, contentType: 'image/jpeg' });
         }
       }
     }
