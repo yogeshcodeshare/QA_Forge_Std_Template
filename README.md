@@ -87,6 +87,18 @@ test('TC-CART-001 Add item to cart',
 
 The extension edits this file when a QA saves a suite.
 
+## Environments (staging, production, …)
+Add them in the extension (**Settings → Environments**) or in `qa-forge.project.json`:
+```json
+"environments": [
+  { "name": "production", "baseUrl": "https://shop.example.com", "production": true, "suites": ["sanity", "smoke"] },
+  { "name": "staging", "baseUrl": "https://staging.shop.example.com", "production": false }
+]
+```
+- The run screen lets you pick one; the run goes to that address (`BASE_URL`).
+- `production: true` keeps the safety rules: `@payment` never runs, `@destructive` only when you tick it. The project's main website is always treated as production.
+- `suites` (optional): the only suites allowed there.
+
 ## GitHub Actions
 - **Actions → Playwright tests → Run workflow**: pick a suite (or a raw grep) and an optional `BASE_URL` (e.g. staging). The extension calls the same trigger.
 - Also runs on pull requests and every weekday at 09:00 IST (sanity).
