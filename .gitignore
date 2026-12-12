@@ -8,3 +8,5 @@ playwright/.cache/
 playwright/.auth/
 *.log
 .DS_Store
+# Playwright MCP (planner / generator / healer) page snapshots
+.playwright-mcp/
