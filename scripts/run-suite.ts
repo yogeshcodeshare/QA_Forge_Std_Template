@@ -9,7 +9,7 @@ import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 
-type Suites = { suites: Record<string, { description?: string; grep: string }> };
+type Suites = { suites: Record<string, { description?: string; grep: string; browsers?: string[] }> };
 
 const file = path.resolve(__dirname, '..', 'suites.json');
 const { suites } = JSON.parse(fs.readFileSync(file, 'utf8')) as Suites;
@@ -27,9 +27,12 @@ if (!suite) {
   process.exit(1);
 }
 
-console.log(`▶ Suite "${name}" → playwright test --grep "${suite.grep}" ${rest.join(' ')}`);
+// A suite can name its browsers (e.g. the mobile suite); QA_BROWSERS from the command line wins.
+const browsers = process.env.QA_BROWSERS || (suite.browsers ?? []).join(',');
+console.log(`▶ Suite "${name}" → playwright test --grep "${suite.grep}" ${rest.join(' ')}${browsers ? ` (browsers: ${browsers})` : ''}`);
 const result = spawnSync('npx', ['playwright', 'test', '--grep', suite.grep, ...rest], {
   stdio: 'inherit',
+  env: { ...process.env, ...(browsers ? { QA_BROWSERS: browsers } : {}) },
   shell: process.platform === 'win32',
 });
 process.exit(result.status ?? 1);

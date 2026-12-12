@@ -99,6 +99,11 @@ Add them in the extension (**Settings → Environments**) or in `qa-forge.projec
 - `production: true` keeps the safety rules: `@payment` never runs, `@destructive` only when you tick it. The project's main website is always treated as production.
 - `suites` (optional): the only suites allowed there.
 
+## Browsers (desktop, mobile, Safari)
+A suite can name its browsers in `suites.json` (`"browsers": ["mobile-chrome", "mobile-safari"]`, see `mobile-sanity`); the extension's run screen lets you pick them per run.
+Names: `chromium` (Desktop Chrome), `mobile-chrome` (Pixel 7), `webkit` (Desktop Safari), `mobile-safari` (iPhone 14), `firefox`.
+Without a choice: Desktop Chrome, plus Mobile Chrome for tests tagged `@mobile`. On your PC: `QA_BROWSERS=webkit,mobile-safari npx playwright test` (install once: `npx playwright install webkit`).
+
 ## GitHub Actions
 - **Actions → Playwright tests → Run workflow**: pick a suite (or a raw grep) and an optional `BASE_URL` (e.g. staging). The extension calls the same trigger.
 - Also runs on pull requests and every weekday at 09:00 IST (sanity).

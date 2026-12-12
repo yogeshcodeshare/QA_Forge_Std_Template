@@ -5,6 +5,11 @@
       "description": "Critical paths on every build",
       "grep": "@sanity"
     },
+    "mobile-sanity": {
+      "description": "Sanity on phones: Mobile Chrome (Pixel 7) + Mobile Safari (iPhone 14)",
+      "grep": "@sanity",
+      "browsers": ["mobile-chrome", "mobile-safari"]
+    },
     "smoke": {
       "description": "Fast check that the site is up and core pages render",
       "grep": "@smoke"

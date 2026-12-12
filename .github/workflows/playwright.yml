@@ -23,6 +23,10 @@ on:
         description: 'Optional BASE_URL override (e.g. staging)'
         required: false
         default: ''
+      browsers:
+        description: 'Optional: chromium, mobile-chrome, webkit, mobile-safari, firefox (comma-separated). Empty: the suite''s browsers, else Desktop Chrome'
+        required: false
+        default: ''
       run_label:
         description: 'Set by QA Forge to find this run (leave empty)'
         required: false
@@ -70,7 +74,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
 
       # Inputs are passed as environment variables, never pasted into the script,
       # so a crafted suite name or grep can't run shell commands.
@@ -80,6 +83,7 @@ jobs:
         env:
           RAW_GREP: ${{ inputs.grep }}
           SUITE: ${{ inputs.suite || 'sanity' }}
+          BROWSERS_IN: ${{ inputs.browsers }}
         run: |
           if [ -n "$RAW_GREP" ]; then GREP="$RAW_GREP"
           else GREP=$(node -e 'const s=require("./suites.json").suites[process.env.SUITE]; if(!s){console.error("Unknown suite: "+process.env.SUITE);process.exit(1)} console.log(s.grep)'); fi
@@ -89,12 +93,35 @@ jobs:
             echo "QA_FORGE_EOF"
           } >> "$GITHUB_OUTPUT"
           echo "Running grep: $GREP"
+          # Browsers: the input, else the suite's "browsers" in suites.json, else the default (Desktop Chrome).
+          BROWSERS=$(node -e '
+            const ok = ["chromium", "mobile-chrome", "webkit", "mobile-safari", "firefox"];
+            const suite = require("./suites.json").suites[process.env.SUITE] || {};
+            const raw = process.env.BROWSERS_IN || (process.env.RAW_GREP ? "" : (suite.browsers || []).join(","));
+            const list = raw.split(",").map((b) => b.trim()).filter(Boolean);
+            const bad = list.filter((b) => !ok.includes(b));
+            if (bad.length) { console.error("Unknown browser: " + bad.join(", ") + ". Use: " + ok.join(", ")); process.exit(1); }
+            console.log([...new Set(list)].join(","));')
+          ENGINES=$(node -e '
+            const list = (process.argv[1] || "chromium").split(",");
+            const engine = (b) => (b === "webkit" || b === "mobile-safari" ? "webkit" : b === "firefox" ? "firefox" : "chromium");
+            console.log([...new Set(list.map(engine))].join(" "));' "$BROWSERS")
+          echo "browsers=$BROWSERS" >> "$GITHUB_OUTPUT"
+          echo "engines=$ENGINES" >> "$GITHUB_OUTPUT"
+          echo "Browsers: ${BROWSERS:-default (Desktop Chrome)}"
+
+      - name: Install browsers
+        shell: bash
+        env:
+          ENGINES: ${{ steps.pick.outputs.engines }}
+        run: npx playwright install --with-deps $ENGINES
 
       - name: Run tests
         shell: bash
         env:
           GREP: ${{ steps.pick.outputs.grep }}
           GREP_INVERT: ${{ inputs.grep_invert }}
+          QA_BROWSERS: ${{ steps.pick.outputs.browsers }}
         run: |
           if [ -n "$GREP_INVERT" ]; then
             npx playwright test --grep "$GREP" --grep-invert "$GREP_INVERT"
