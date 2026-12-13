@@ -97,6 +97,10 @@
     "notes": {
       "type": "string"
     },
+    "sourceId": {
+      "type": "string",
+      "description": "The id this case has in an imported checklist (e.g. LEGO-042), so a re-import matches it instead of adding a copy."
+    },
     "source": {
       "enum": [
         "manual-entry",
