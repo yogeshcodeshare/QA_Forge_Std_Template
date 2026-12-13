@@ -25,6 +25,7 @@ export interface TestCase {
   steps?: string[];
   expected?: string;
   knownBug?: string;
+  login?: boolean;
   file: string;
 }
 
@@ -100,7 +101,7 @@ export function loadProject(root = ROOT): Project {
   return { name: manifest.project?.name ?? path.basename(root), baseUrl, environments, suites, cases, problems };
 }
 
-export const tagsOf = (tc: TestCase): string[] => [...tc.suites.map((s) => `@${s}`), `@${tc.page}`, `@${tc.feature}`, `@${tc.priority}`];
+export const tagsOf = (tc: TestCase): string[] => [...tc.suites.map((s) => `@${s}`), `@${tc.page}`, `@${tc.feature}`, `@${tc.priority}`, ...(tc.login ? ['@auth'] : [])];
 
 export function matchesGrep(tc: TestCase, grep: string): boolean {
   try {

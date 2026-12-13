@@ -3,7 +3,7 @@
  *  1. every test case matches testcases/testcase.schema.json
  *  2. ids are unique
  *  3. an "automated" case points to a spec that exists and contains its id
- *  4. that test carries the tags the case promises (@page, @feature, @suites, @priority)
+ *  4. that test carries the tags the case promises (@page, @feature, @suites, @priority, @auth when login)
  * Runs in `npm run verify` and in CI, so a broken link fails the build.
  */
 import Ajv from 'ajv';
@@ -31,6 +31,7 @@ type TestCase = {
   automation: string;
   spec?: string;
   recording?: string;
+  login?: boolean;
 };
 
 // Project test cases, plus each example's own set (ids are unique per folder group).
@@ -86,9 +87,10 @@ function checkGroup(groupFiles: string[]): void {
     const window = src.slice(idx, idx + 400);
     const tagMatch = window.match(/tag:\s*\[([^\]]*)\]/);
     const tags = new Set((tagMatch?.[1] ?? '').match(/@[\w-]+/g) ?? []);
-    const required = [`@${tc.page}`, `@${tc.feature}`, `@${tc.priority}`, ...tc.suites.map((s) => `@${s}`)];
+    const required = [`@${tc.page}`, `@${tc.feature}`, `@${tc.priority}`, ...tc.suites.map((s) => `@${s}`), ...(tc.login ? ['@auth'] : [])];
     const missing = required.filter((t) => !tags.has(t));
     if (missing.length) errors.push(`${rel}: test ${tc.id} is missing tags ${missing.join(', ')}`);
+    if (tags.has('@auth') && !tc.login) errors.push(`${rel}: test ${tc.id} is tagged @auth: add "login": true to its test case`);
   }
 }
 
