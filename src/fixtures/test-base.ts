@@ -1,18 +1,67 @@
 import { test as base, expect } from '@playwright/test';
-import { HomePage } from '../pages';
+import * as fs from 'fs';
+import * as path from 'path';
+import { env, hasUser } from '../config/env';
+import { HomePage, LoginPage } from '../pages';
 
 type Pages = {
   homePage: HomePage;
+  loginPage: LoginPage;
 };
+
+type Workers = {
+  /** Signs in once per worker (only when an @auth test asks) and returns the saved session file. */
+  authState: () => Promise<string | null>;
+};
+
+const AUTH_DIR = path.resolve(__dirname, '../../playwright/.auth');
+const NO_USER = 'Needs a test account: set TEST_USER_EMAIL and TEST_USER_PASSWORD (GitHub secrets for Actions, .env on your PC).';
 
 /**
  * Import `test` and `expect` from here in every spec, not from '@playwright/test',
  * so page objects are injected and cross-cutting setup lives in one place.
  * Add a fixture here for each new page object you create.
+ *
+ * Login (G7): tag a test `@auth` and it starts signed in. Each worker signs in once through LoginPage and
+ * saves the session to playwright/.auth/ (git-ignored); the test reuses it. Without a test account the
+ * @auth tests are skipped with a clear reason, never failed. Other tests stay anonymous (no login at all).
  */
-export const test = base.extend<Pages>({
+export const test = base.extend<Pages, Workers>({
+  authState: [
+    async ({ browser }, use, workerInfo) => {
+      let pending: Promise<string> | null = null;
+      const signIn = async (): Promise<string> => {
+        const file = path.join(AUTH_DIR, `user-${workerInfo.parallelIndex}.json`);
+        const who = `${file}.user`;
+        // Reuse a fresh session of the same account (less than 20 minutes old) instead of signing in again.
+        const fresh = fs.existsSync(file) && fs.existsSync(who) && fs.readFileSync(who, 'utf8') === env.user.email && Date.now() - fs.statSync(file).mtimeMs < 20 * 60_000;
+        if (!fresh) {
+          fs.mkdirSync(AUTH_DIR, { recursive: true });
+          const ctx = await browser.newContext({ baseURL: env.baseUrl, locale: env.locale });
+          try {
+            await new LoginPage(await ctx.newPage()).login(env.user.email, env.user.password);
+            await ctx.storageState({ path: file });
+            fs.writeFileSync(who, env.user.email);
+          } finally {
+            await ctx.close();
+          }
+        }
+        return file;
+      };
+      await use(async () => (hasUser() ? (pending ??= signIn()) : null));
+    },
+    { scope: 'worker' },
+  ],
+  storageState: async ({ storageState, authState }, use, testInfo) => {
+    if (!testInfo.tags.includes('@auth')) return use(storageState);
+    testInfo.skip(!hasUser(), NO_USER);
+    await use((await authState()) ?? undefined);
+  },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
+  },
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
   },
 });
 

@@ -104,6 +104,16 @@ A suite can name its browsers in `suites.json` (`"browsers": ["mobile-chrome", "
 Names: `chromium` (Desktop Chrome), `mobile-chrome` (Pixel 7), `webkit` (Desktop Safari), `mobile-safari` (iPhone 14), `firefox`.
 Without a choice: Desktop Chrome, plus Mobile Chrome for tests tagged `@mobile`. On your PC: `QA_BROWSERS=webkit,mobile-safari npx playwright test` (install once: `npx playwright install webkit`).
 
+## Login for tests (`@auth`)
+
+Tag a test `@auth` and it starts signed in; other tests stay anonymous. Each worker signs in **once** through `src/pages/LoginPage.ts` and saves the session in `playwright/.auth/` (git-ignored, reused for 20 minutes), so tests don't repeat the login.
+
+- **Account:** a test customer, never a real person's. `TEST_USER_EMAIL` / `TEST_USER_PASSWORD` as **GitHub Actions secrets** (Settings → Secrets and variables → Actions) and in `.env` on your PC. Never in code or in QA Forge.
+- **Sign-in page:** `loginPath` in `qa-forge.project.json` (or `LOGIN_PATH`), default `/login`. `LoginPage` looks inside the form that has a password field; if your site differs, change its locators once there.
+- **No account set:** `@auth` tests are **skipped** with the reason, never failed. A wrong password fails with "still on the sign-in page".
+- **OTP / CAPTCHA at login:** needs a test bypass from the site team (see the QA Forge plan, G8). Don't automate a real OTP.
+- Tests that change the same cart or wishlist in parallel need one account per worker.
+
 ## QA Forge from the command line and from AI tools
 
 The same project tools work without the extension, for scripts, other CI systems and AI assistants. Production safety rules apply everywhere: `@payment` tests never run on production, and `@destructive` ones run only with `--allow-destructive`.

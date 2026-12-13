@@ -21,6 +21,7 @@ If this is the **template repo itself** (`QA_Forge_Std_Template`), change only f
 - Put test data in `test-data/data.json` and settings in `src/config/env.ts` (from `.env`).
 - Never commit `.env`, real passwords, tokens, OTPs, or personal data.
 - Never automate a real payment or real order on production. Stop before "Place Order".
+- A test that needs a signed-in user gets the `@auth` tag (it then starts signed in). Never log in inside the test, and never hard-code an account.
 
 ## Before you finish
 Run `npm run verify` (typecheck + lint + test-case links) and the tests you touched. Both must pass.

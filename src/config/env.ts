@@ -34,6 +34,8 @@ export const env = {
   pagePath: read('PAGE_PATH', project.homePath ?? '/'),
   locale: read('LOCALE', project.locale ?? 'en-US'),
   loadSlaMs: Number(read('PAGE_LOAD_SLA_MS', String(project.pageLoadSlaMs ?? 5000))),
+  /** The sign-in page (for tests tagged @auth). */
+  loginPath: read('LOGIN_PATH', (project as { loginPath?: string }).loginPath ?? '/login'),
   user: {
     email: read('TEST_USER_EMAIL'),
     password: read('TEST_USER_PASSWORD'),
