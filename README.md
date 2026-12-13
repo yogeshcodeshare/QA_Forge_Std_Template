@@ -114,6 +114,18 @@ Tag a test `@auth` and it starts signed in; other tests stay anonymous. Each wor
 - **OTP / CAPTCHA at login:** needs a test bypass from the site team (see the QA Forge plan, G8). Don't automate a real OTP.
 - Tests that change the same cart or wishlist in parallel need one account per worker.
 
+## OTP, CAPTCHA and payment (test values)
+
+Some steps need a value only the site team can give. Ask them for **test** values, ideally on staging:
+
+| Step | What to ask for | Where it goes |
+|---|---|---|
+| OTP (SMS / email code) | A fixed test OTP for the test account, or OTP switched off on staging | `TEST_OTP` |
+| CAPTCHA | CAPTCHA off on staging, or the provider's test keys there (e.g. reCAPTCHA test site key) | the site's config: nothing in the tests |
+| Payment | The payment provider's test mode + a test card on staging | `TEST_CARD_NUMBER`, `TEST_CARD_EXPIRY`, `TEST_CARD_CVC` |
+
+Put the values in GitHub (Settings → Secrets and variables → Actions) and in `.env` on your PC. In a test, read one with the `testValue` fixture: `await otpBox.fill(testValue('TEST_OTP'))`. While it isn't set, that test is **skipped** with the reason, never failed. Tests tagged `@payment` never run on production, whatever values are set. Never automate a real OTP, a real card, or a way around a live CAPTCHA.
+
 ## QA Forge from the command line and from AI tools
 
 The same project tools work without the extension, for scripts, other CI systems and AI assistants. Production safety rules apply everywhere: `@payment` tests never run on production, and `@destructive` ones run only with `--allow-destructive`.

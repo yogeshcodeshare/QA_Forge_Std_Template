@@ -7,6 +7,12 @@ import { HomePage, LoginPage } from '../pages';
 type Pages = {
   homePage: HomePage;
   loginPage: LoginPage;
+  /**
+   * G8: a value only the site team can give (a test OTP, a test card on staging, a CAPTCHA test key…).
+   * Read from .env / GitHub secrets; when it isn't set, the test is skipped with the reason, never failed.
+   * Example: `await page.getByLabel('OTP').fill(testValue('TEST_OTP'))`.
+   */
+  testValue: (name: `TEST_${string}`) => string;
 };
 
 type Workers = {
@@ -56,6 +62,14 @@ export const test = base.extend<Pages, Workers>({
     if (!testInfo.tags.includes('@auth')) return use(storageState);
     testInfo.skip(!hasUser(), NO_USER);
     await use((await authState()) ?? undefined);
+  },
+  // eslint-disable-next-line no-empty-pattern -- Playwright fixtures take their dependencies as the first argument
+  testValue: async ({}, use, testInfo) => {
+    await use((name) => {
+      const v = process.env[name]?.trim();
+      testInfo.skip(!v, `Needs the test value ${name} from the site team (GitHub secret, or .env on your PC). Never use a real one.`);
+      return v!;
+    });
   },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));

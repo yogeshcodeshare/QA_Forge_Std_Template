@@ -233,6 +233,7 @@ export interface CaseResult {
   error?: string;
   reason?: string;
   knownBug?: string;
+  skipReason?: string;
 }
 
 export interface Results {
@@ -282,6 +283,7 @@ export function parseResults(json: { suites?: PwSuite[] }): Results {
           durationMs: t.results.reduce((n, r) => n + r.duration, 0),
           ...(err && status === 'failed' ? { error: err, reason: plainReason(last!.error!.message!) } : {}),
           ...(fail ? { knownBug: fail.description ?? 'known bug' } : {}),
+          ...(status === 'skipped' && t.annotations?.find((a) => a.type === 'skip')?.description ? { skipReason: t.annotations.find((a) => a.type === 'skip')!.description } : {}),
         });
       }
     }
@@ -298,6 +300,9 @@ export function summaryText(r: Results, header = ''): string {
   for (const c of r.cases.filter((x) => x.status === 'failed')) lines.push(`✗ ${c.title} [${c.browser}]: ${c.reason}${c.error ? `\n    ${c.error.split('\n').slice(0, 4).join('\n    ')}` : ''}`);
   for (const c of r.cases.filter((x) => x.status === 'flaky')) lines.push(`≈ ${c.title} [${c.browser}]: passed only on a retry.`);
   for (const c of r.cases.filter((x) => x.knownBug && x.status === 'passed')) lines.push(`🐞 ${c.title}: known bug still there (${c.knownBug}).`);
+  const why = new Map<string, string[]>();
+  for (const c of r.cases.filter((x) => x.skipReason)) why.set(c.skipReason!, [...(why.get(c.skipReason!) ?? []), c.id || c.title]);
+  for (const [reason, ids] of why) lines.push(`⏭ ${[...new Set(ids)].join(', ')}: ${reason}`);
   return lines.join('\n');
 }
 

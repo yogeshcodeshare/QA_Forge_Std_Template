@@ -66,6 +66,12 @@ jobs:
       BASE_URL: ${{ inputs.base_url || vars.BASE_URL }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
       TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      LOGIN_PATH: ${{ vars.LOGIN_PATH }}
+      # G8: test values from the site team (empty = the tests that need them are skipped)
+      TEST_OTP: ${{ secrets.TEST_OTP }}
+      TEST_CARD_NUMBER: ${{ secrets.TEST_CARD_NUMBER }}
+      TEST_CARD_EXPIRY: ${{ secrets.TEST_CARD_EXPIRY }}
+      TEST_CARD_CVC: ${{ secrets.TEST_CARD_CVC }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
     steps:
       - uses: actions/checkout@v7
