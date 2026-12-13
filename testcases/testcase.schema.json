@@ -101,6 +101,17 @@
       "type": "boolean",
       "description": "The test starts signed in with the test account (its spec carries the @auth tag). See README: Login for tests."
     },
+    "triage": {
+      "type": "object",
+      "description": "Planned cases: automate now / later / keep manual, with the reason (QA Forge: Library → Sort planned).",
+      "properties": {
+        "decision": { "enum": ["now", "later", "manual"] },
+        "reason": { "type": "string" },
+        "by": { "enum": ["rules", "ai"] }
+      },
+      "required": ["decision", "reason"],
+      "additionalProperties": false
+    },
     "sourceId": {
       "type": "string",
       "description": "The id this case has in an imported checklist (e.g. LEGO-042), so a re-import matches it instead of adding a copy."
