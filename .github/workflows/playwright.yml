@@ -32,8 +32,14 @@ on:
         required: false
         default: ''
   pull_request:
+  # Nightly run: QA Forge edits these cron lines (Settings → Schedule). Times are UTC.
+  # The suite it runs: "schedule": { "suite": … } in qa-forge.project.json (default sanity).
   schedule:
-    - cron: '30 3 * * 1-5' # 09:00 IST, Mon–Fri: nightly sanity
+    - cron: '30 3 * * 1-5' # 09:00 IST, Mon–Fri
+  # After each deployment: the site team's deploy pipeline sends event type "deployed"
+  # (README: Run after each deployment). Optional client_payload: { "suite": …, "base_url": … }.
+  repository_dispatch:
+    types: [deployed]
 
 permissions:
   contents: read
@@ -63,7 +69,7 @@ jobs:
     env:
       CI: 'true'
       # Empty → baseUrl from qa-forge.project.json
-      BASE_URL: ${{ inputs.base_url || vars.BASE_URL }}
+      BASE_URL: ${{ inputs.base_url || github.event.client_payload.base_url || vars.BASE_URL }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
       TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
       LOGIN_PATH: ${{ vars.LOGIN_PATH }}
@@ -88,9 +94,19 @@ jobs:
         shell: bash
         env:
           RAW_GREP: ${{ inputs.grep }}
-          SUITE: ${{ inputs.suite || 'sanity' }}
+          SUITE_IN: ${{ inputs.suite || github.event.client_payload.suite }}
+          EVENT: ${{ github.event_name }}
           BROWSERS_IN: ${{ inputs.browsers }}
         run: |
+          # The suite: chosen when started, else the project's nightly / after-deployment suite, else sanity.
+          SUITE="$SUITE_IN"
+          if [ -z "$SUITE" ]; then SUITE=$(node -e '
+            let m = {}; try { m = require("./qa-forge.project.json"); } catch {}
+            const key = process.env.EVENT === "schedule" ? "schedule" : process.env.EVENT === "repository_dispatch" ? "deploy" : "";
+            console.log((key && m[key] && m[key].suite) || "sanity");'); fi
+          export SUITE
+          echo "suite=$SUITE" >> "$GITHUB_OUTPUT"
+          echo "Suite: $SUITE"
           if [ -n "$RAW_GREP" ]; then GREP="$RAW_GREP"
           else GREP=$(node -e 'const s=require("./suites.json").suites[process.env.SUITE]; if(!s){console.error("Unknown suite: "+process.env.SUITE);process.exit(1)} console.log(s.grep)'); fi
           {
@@ -150,7 +166,7 @@ jobs:
       - name: Alerts
         if: always()
         env:
-          SUITE: ${{ inputs.suite || 'sanity' }}
+          SUITE: ${{ steps.pick.outputs.suite }}
           RUN_LABEL: ${{ inputs.run_label }}
           ALERT_ON: ${{ vars.ALERT_ON }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

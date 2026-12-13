@@ -126,6 +126,23 @@ Some steps need a value only the site team can give. Ask them for **test** value
 
 Put the values in GitHub (Settings → Secrets and variables → Actions) and in `.env` on your PC. In a test, read one with the `testValue` fixture: `await otpBox.fill(testValue('TEST_OTP'))`. While it isn't set, that test is **skipped** with the reason, never failed. Tests tagged `@payment` never run on production, whatever values are set. Never automate a real OTP, a real card, or a way around a live CAPTCHA.
 
+## Nightly run and run after each deployment
+
+**Nightly:** `playwright.yml` runs the `sanity` suite at 09:00 IST, Mon–Fri (the `schedule` cron lines; times are UTC). Change the days, time or suite in QA Forge (Settings → Schedule), or edit the cron and `"schedule": { "suite": "regression" }` in `qa-forge.project.json`.
+
+**After each deployment** (the suite: `"deploy": { "suite": "smoke" }`, default `sanity`). Two ways, both free:
+
+1. **The site team's deploy pipeline tells this repo** (best: runs right after the deploy). It needs a GitHub token with *Contents: read and write* on this repo only (a fine-grained token, kept as a secret in their pipeline):
+   ```bash
+   curl -X POST -H "Authorization: Bearer $QA_TESTS_TOKEN" -H "Accept: application/vnd.github+json" \
+     https://api.github.com/repos/your-username/your-project-tests/dispatches \
+     -d '{"event_type":"deployed","client_payload":{"suite":"smoke","base_url":"https://staging.example.com"}}'
+   ```
+   In a GitHub Actions pipeline: `gh api repos/your-username/your-project-tests/dispatches -f event_type=deployed` with `GH_TOKEN: ${{ secrets.QA_TESTS_TOKEN }}`. `suite` and `base_url` are optional.
+2. **Watch the site** (when you can't change their pipeline): `.github/workflows/deploy-watch.yml` checks the site's script and style files on a schedule (hourly by default once turned on) and starts the tests when they change, i.e. after a new deployment. Turn it on in QA Forge (Settings → Schedule). If the site has a version page (e.g. `/version.json`), set the repo variable `DEPLOY_VERSION_URL` to it. Try it: `npx tsx scripts/qa-forge/deploy-fingerprint.ts`.
+
+Unattended runs (nightly, after a deployment, pull requests) leave out `@payment` and `@destructive` tests; see Alerts below for the summary they post.
+
 ## Alerts (Slack, Teams, Discord, Telegram, e-mail)
 
 After every GitHub run, `scripts/qa-forge/notify.ts` posts a short summary (totals, each failure in plain words, a link to the run) to the channels you set up. All are free; add only the secrets you use (Settings → Secrets and variables → Actions):

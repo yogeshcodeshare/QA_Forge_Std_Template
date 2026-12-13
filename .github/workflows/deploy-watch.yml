@@ -1,0 +1,61 @@
+name: Watch for deployments
+
+# Optional (G3): checks the site on a schedule and starts the tests when a new version is deployed
+# (sends the "deployed" event that playwright.yml listens to). Use it when the site team can't call
+# QA Forge from their deploy pipeline (README: Run after each deployment).
+# Turn it on or off in QA Forge (Settings → Schedule), which edits the schedule below. Each check takes
+# about 15 s; GitHub counts 1 minute (about 290 min/month at hourly, Mon–Fri, of the 2,000 free minutes
+# on a private repo; free on a public repo).
+on:
+  workflow_dispatch:
+  # schedule: off (turn on in QA Forge → Settings → Schedule)
+
+permissions:
+  contents: write # only to send the "deployed" event to this repo
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
+      DEPLOY_VERSION_URL: ${{ vars.DEPLOY_VERSION_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Read the site version
+        id: fp
+        run: npx tsx scripts/qa-forge/deploy-fingerprint.ts
+      # The last version seen is kept in the Actions cache (key = the version).
+      - name: Last version seen
+        id: last
+        uses: actions/cache/restore@v6
+        with:
+          path: .deploy-version
+          key: deploy-version-${{ steps.fp.outputs.fp }}
+          restore-keys: deploy-version-
+      - name: Remember this version
+        if: steps.last.outputs.cache-hit != 'true'
+        run: echo "${{ steps.fp.outputs.fp }}" > .deploy-version
+      - name: Save it
+        if: steps.last.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .deploy-version
+          key: deploy-version-${{ steps.fp.outputs.fp }}
+      - name: Start the tests if the site changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HIT: ${{ steps.last.outputs.cache-hit }}
+          MATCHED: ${{ steps.last.outputs.cache-matched-key }}
+        run: |
+          if [ "$HIT" = "true" ]; then echo "Same version as last time: nothing to do."
+          elif [ -z "$MATCHED" ]; then echo "First check: version remembered. The tests start on the next deployment."
+          else
+            echo "New version deployed (was ${MATCHED#deploy-version-}). Starting the tests."
+            gh api "repos/${{ github.repository }}/dispatches" -f event_type=deployed -f 'client_payload[source]=deploy-watch'
+          fi
