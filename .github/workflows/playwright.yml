@@ -1,7 +1,7 @@
 name: Playwright tests
 
 # The QA Forge extension finds its run by this name (it sends a unique run_label).
-run-name: ${{ inputs.run_label || format('Playwright tests ({0})', github.event_name) }}
+run-name: ${{ inputs.run_label || format('Playwright tests ({0})', github.event_name == 'repository_dispatch' && 'after a deployment' || github.event_name == 'schedule' && 'nightly' || github.event_name) }}
 
 on:
   # Button in GitHub (Actions tab) and the API the QA Forge extension calls.
