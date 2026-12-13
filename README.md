@@ -104,6 +104,22 @@ A suite can name its browsers in `suites.json` (`"browsers": ["mobile-chrome", "
 Names: `chromium` (Desktop Chrome), `mobile-chrome` (Pixel 7), `webkit` (Desktop Safari), `mobile-safari` (iPhone 14), `firefox`.
 Without a choice: Desktop Chrome, plus Mobile Chrome for tests tagged `@mobile`. On your PC: `QA_BROWSERS=webkit,mobile-safari npx playwright test` (install once: `npx playwright install webkit`).
 
+## QA Forge from the command line and from AI tools
+
+The same project tools work without the extension, for scripts, other CI systems and AI assistants. Production safety rules apply everywhere: `@payment` tests never run on production, and `@destructive` ones run only with `--allow-destructive`.
+
+```bash
+npm run qa -- info                                   # project, environments, suites
+npm run qa -- cases --suite sanity                   # find test cases (--page, --feature, --text, --manual)
+npm run qa -- plan --suite regression --env staging  # what would run, without running
+npm run qa -- run --ids TC-HOME-001,TC-SEARCH-001     # run on this PC (exit code 1 if anything failed)
+npm run qa -- gh --suite sanity --wait               # run on GitHub Actions (needs `gh auth login` once)
+npm run qa -- gh-results <run id>
+npm run qa -- results                                # last run on this PC, with plain failure reasons
+```
+
+**MCP server.** `.mcp.json` registers `qa-forge` for Claude Code. In other MCP clients (Codex, Cursor, VS Code), add a stdio server that runs `npx tsx scripts/qa-forge/mcp.ts` in this folder. Tools: `project_info`, `list_test_cases`, `get_test_case`, `plan_run`, `run_tests`, `run_on_github`, `github_results`, `last_results`. Example: *"Run the sanity suite on staging and tell me what failed."*
+
 ## GitHub Actions
 - **Actions → Playwright tests → Run workflow**: pick a suite (or a raw grep) and an optional `BASE_URL` (e.g. staging). The extension calls the same trigger.
 - Also runs on pull requests and every weekday at 09:00 IST (sanity).

@@ -20,6 +20,8 @@
     "testcases:validate": "tsx scripts/validate-testcases.ts",
     "summary": "tsx scripts/summarize-results.ts",
     "summary:ai": "tsx scripts/summarize-results.ts --ai",
+    "qa": "tsx scripts/qa-forge/cli.ts",
+    "qa:mcp": "tsx scripts/qa-forge/mcp.ts",
     "example:lego": "playwright test --config examples/lego-ksa/playwright.config.ts",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",

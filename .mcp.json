@@ -8,6 +8,15 @@
         "playwright",
         "run-test-mcp-server"
       ]
+    },
+    "qa-forge": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "tsx",
+        "scripts/qa-forge/mcp.ts"
+      ]
     }
   }
 }
