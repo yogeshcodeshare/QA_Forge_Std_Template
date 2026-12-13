@@ -128,7 +128,13 @@ jobs:
           GREP: ${{ steps.pick.outputs.grep }}
           GREP_INVERT: ${{ inputs.grep_invert }}
           QA_BROWSERS: ${{ steps.pick.outputs.browsers }}
+          # Runs not started from QA Forge (nightly, pull request, push, after a deployment) get the production
+          # guard by default: @payment and @destructive tests are left out. Set the repo variable
+          # UNATTENDED_GREP_INVERT (e.g. "@payment") to change it for a staging site.
+          UNATTENDED_GUARD: ${{ vars.UNATTENDED_GREP_INVERT || '@destructive|@payment' }}
+          DISPATCHED: ${{ github.event_name == 'workflow_dispatch' && inputs.run_label != '' }}
         run: |
+          if [ -z "$GREP_INVERT" ] && [ "$DISPATCHED" != "true" ]; then GREP_INVERT="$UNATTENDED_GUARD"; echo "Unattended run: leaving out $GREP_INVERT"; fi
           if [ -n "$GREP_INVERT" ]; then
             npx playwright test --grep "$GREP" --grep-invert "$GREP_INVERT"
           else
@@ -138,6 +144,26 @@ jobs:
       - name: Summarize
         if: always()
         run: npx tsx scripts/summarize-results.ts --ai || true
+
+      # G2: a short summary to Slack / Teams / Discord / Telegram / e-mail (only the channels whose secrets are
+      # set; by default only when something failed: see scripts/qa-forge/notify.ts). Never fails the run.
+      - name: Alerts
+        if: always()
+        env:
+          SUITE: ${{ inputs.suite || 'sanity' }}
+          RUN_LABEL: ${{ inputs.run_label }}
+          ALERT_ON: ${{ vars.ALERT_ON }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: npx tsx scripts/qa-forge/notify.ts || true
 
       - name: Upload results
         if: always()

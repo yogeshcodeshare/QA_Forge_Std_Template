@@ -126,6 +126,22 @@ Some steps need a value only the site team can give. Ask them for **test** value
 
 Put the values in GitHub (Settings → Secrets and variables → Actions) and in `.env` on your PC. In a test, read one with the `testValue` fixture: `await otpBox.fill(testValue('TEST_OTP'))`. While it isn't set, that test is **skipped** with the reason, never failed. Tests tagged `@payment` never run on production, whatever values are set. Never automate a real OTP, a real card, or a way around a live CAPTCHA.
 
+## Alerts (Slack, Teams, Discord, Telegram, e-mail)
+
+After every GitHub run, `scripts/qa-forge/notify.ts` posts a short summary (totals, each failure in plain words, a link to the run) to the channels you set up. All are free; add only the secrets you use (Settings → Secrets and variables → Actions):
+
+| Channel | Secrets |
+|---|---|
+| Slack | `SLACK_WEBHOOK_URL` (an Incoming Webhook) |
+| Microsoft Teams | `TEAMS_WEBHOOK_URL` (Workflows → "Post to a channel when a webhook request is received") |
+| Discord | `DISCORD_WEBHOOK_URL` |
+| Telegram | `TELEGRAM_BOT_TOKEN` (from @BotFather) + `TELEGRAM_CHAT_ID` |
+| E-mail | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (e.g. a Gmail app password), `ALERT_EMAIL_TO` |
+
+**When:** `"alerts": { "on": "failures" }` in `qa-forge.project.json` (default: only when something failed or no tests ran), `"always"`, or `"never"`; the repo variable `ALERT_ON` overrides it. Alerts never fail a run. Try it on your PC: `npx tsx scripts/qa-forge/notify.ts` after a run, with the same names in `.env`.
+
+**Unattended runs are guarded:** runs not started from QA Forge (nightly, pull request, the Run workflow button) leave out `@payment` and `@destructive` tests. For a staging site, set the repo variable `UNATTENDED_GREP_INVERT` (e.g. `@payment`).
+
 ## QA Forge from the command line and from AI tools
 
 The same project tools work without the extension, for scripts, other CI systems and AI assistants. Production safety rules apply everywhere: `@payment` tests never run on production, and `@destructive` ones run only with `--allow-destructive`.
