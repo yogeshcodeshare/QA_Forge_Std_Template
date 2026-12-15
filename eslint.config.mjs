@@ -17,7 +17,7 @@ export default tseslint.config(
       'playwright/prefer-web-first-assertions': 'error',
       // Page-object methods named expect*() (e.g. homePage.expectLoaded()) and the QA Forge rules checks
       // (R.visible, R.landsOnPath, … in src/rules/qa-forge-rules.ts) count as assertions.
-      'playwright/expect-expect': ['warn', { assertFunctionPatterns: ['^expect', '\\.expect[A-Z]\\w*$', '^(visible|landsOnPath|expectPageKind|headingContains|categoryHasProducts|categoryContainsProduct|productTitleMatches|productBuyable|landingMatches|imagesHaveAlt|imagesLoad|linksNotBroken|eachBannerButton)$'] }],
+      'playwright/expect-expect': ['warn', { assertFunctionPatterns: ['^expect', '\\.expect[A-Z]\\w*$', '^(visible|landsOnPath|expectPageKind|headingContains|categoryHasProducts|categoryContainsProduct|productTitleMatches|productBuyable|landingMatches|imagesHaveAlt|imagesLoad|linksNotBroken|eachBannerButton|sectionShowsOpened|sectionNoDuplicates)$'] }],
     },
   },
   {
