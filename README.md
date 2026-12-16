@@ -29,7 +29,7 @@ npm test
 | `npm run report` | HTML report (step screenshots; video and trace on failure) |
 | `npm run summary` / `summary:ai` | Pass/Fail table in `results/summary.json` + `.md` (`:ai` adds a likely-cause note per failure) |
 | `npm run verify` | Typecheck + lint + test-case ↔ spec link check |
-| `npm run example:lego` | Run the LEGO KSA reference example |
+| `npm run example:shop` | Run the sample shop reference example |
 
 ## Structure
 
@@ -52,7 +52,7 @@ npm test
 ├── test-data/data.json
 ├── specs/                     plans written by the Playwright planner agent
 ├── scripts/                   run-suite · validate-testcases · summarize-results
-├── examples/lego-ksa/         full reference project (9 automated + 1 manual case)
+├── examples/sample-shop/         full reference project (9 automated + 1 manual case)
 ├── .claude/agents/            Playwright planner / generator / healer
 ├── .mcp.json                  Playwright test MCP server for the agents
 ├── CLAUDE.md                  rules for AI agents writing tests

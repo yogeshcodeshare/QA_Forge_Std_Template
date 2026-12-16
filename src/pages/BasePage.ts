@@ -17,7 +17,7 @@ export abstract class BasePage {
     this.log = new Logger(scope);
   }
 
-  /** Path relative to baseURL, e.g. '/saudi-en/'. */
+  /** Path relative to baseURL, e.g. '/en/'. */
   abstract readonly path: string;
 
   async open(): Promise<void> {

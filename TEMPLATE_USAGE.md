@@ -6,7 +6,7 @@
 QA_Forge_Std_Template  (this repo: the standard; changes here = new standard version)
         │  "Use this template" / GitHub API generate
         ├──► acme-shop-tests       ← Project "Acme Shop": its own tests + test cases
-        ├──► lego-ksa-tests        ← Project "LEGO KSA"
+        ├──► acme-shop-tests        ← Project "Acme Shop"
         └──► <any-project>-tests
 ```
 
@@ -14,7 +14,7 @@ QA_Forge_Std_Template  (this repo: the standard; changes here = new standard ver
 
 1. The QA chooses **New project** in the extension (name, base URL, home path).
 2. The extension calls GitHub's API to create the project repo from this template:
-   `POST /repos/yogeshcodeshare/QA_Forge_Std_Template/generate` with `{ owner, name: "<project>-tests", private }`
+   `POST /repos/your-username/QA_Forge_Std_Template/generate` with `{ owner, name: "<project>-tests", private }`
 3. The extension commits `qa-forge.project.json` with the project settings and removes `examples/`.
 4. From then on, every recorded or added test case is committed to **that project repo**:
    - `testcases/<page>/TC-<PAGE>-<NNN>.json`: the readable test case
@@ -54,7 +54,7 @@ A case that can't be automated (OTP, CAPTCHA, payment) gets `"automation": "manu
 
 Projects are copies, so template improvements don't flow in automatically. To pull them in:
 ```bash
-git remote add template https://github.com/yogeshcodeshare/QA_Forge_Std_Template.git
+git remote add template https://github.com/your-username/QA_Forge_Std_Template.git
 git fetch template
 git merge template/main --allow-unrelated-histories   # first time; resolve conflicts, keep your tests/ testcases/ suites.json
 ```

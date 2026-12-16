@@ -9,7 +9,7 @@
     "regression"
   ],
   "automation": "automated",
-  "spec": "examples/lego-ksa/tests/home/home.spec.ts",
+  "spec": "examples/sample-shop/tests/home/home.spec.ts",
   "steps": [
     "Open the home page",
     "Read navigation timing"

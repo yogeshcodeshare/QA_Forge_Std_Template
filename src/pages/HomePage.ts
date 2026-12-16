@@ -4,7 +4,7 @@ import { env } from '../config/env';
 
 /**
  * Generic home page that works on any site. Projects extend or replace it with
- * site-specific locators (see examples/lego-ksa/pages/LegoHomePage.ts).
+ * site-specific locators (see examples/sample-shop/pages/LegoHomePage.ts).
  */
 export class HomePage extends BasePage {
   readonly path = env.pagePath;

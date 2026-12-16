@@ -2,7 +2,7 @@
 
 Rules for Claude Code, the Playwright agents (`.claude/agents/playwright-test-*`), and any other AI writing tests here.
 
-If this is the **template repo itself** (`QA_Forge_Std_Template`), change only framework code. Real project tests belong in a project repo created from it (see `TEMPLATE_USAGE.md`). `examples/lego-ksa/` is the reference for the patterns below.
+If this is the **template repo itself** (`QA_Forge_Std_Template`), change only framework code. Real project tests belong in a project repo created from it (see `TEMPLATE_USAGE.md`). `examples/sample-shop/` is the reference for the patterns below.
 
 ## Every automated test must
 1. Live in `tests/<page>/<page>.spec.ts` (or `tests/<page>/<feature>.spec.ts`).

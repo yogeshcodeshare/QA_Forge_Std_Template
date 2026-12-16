@@ -10,7 +10,7 @@
     "regression"
   ],
   "automation": "automated",
-  "spec": "examples/lego-ksa/tests/search/search.spec.ts",
+  "spec": "examples/sample-shop/tests/search/search.spec.ts",
   "steps": [
     "Open the home page",
     "Type \"Game Boy\" in the search box",
