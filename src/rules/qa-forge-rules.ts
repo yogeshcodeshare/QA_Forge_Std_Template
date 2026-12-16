@@ -46,8 +46,11 @@ export function siteProfile(): Profile {
   loaded = { ...DEFAULTS, ...sp, pages: { ...DEFAULTS.pages, ...(sp.pages ?? {}) }, brandWords: sp.brandWords ?? [] };
   return loaded;
 }
+const MAX_PATTERN = 300;
+/** A pattern from the site profile; an invalid or very long one (could freeze the page) uses the default. */
 const re = (src: string, fallback: string, flags = 'i'): RegExp => {
   try {
+    if (src.length > MAX_PATTERN) throw new Error('too long');
     return new RegExp(src, flags);
   } catch {
     return new RegExp(fallback, flags);
@@ -230,7 +233,7 @@ export async function pageKind(page: Page): Promise<'product' | 'category' | 'se
         /* bad selector */
       }
       try {
-        if (r.url && new RegExp(r.url, 'i').test(location.pathname)) return true;
+        if (r.url && r.url.length <= MAX_PATTERN && new RegExp(r.url, 'i').test(location.pathname)) return true;
       } catch {
         /* bad regex */
       }

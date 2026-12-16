@@ -21,8 +21,8 @@ jobs:
       BASE_URL: ${{ vars.BASE_URL }}
       DEPLOY_VERSION_URL: ${{ vars.DEPLOY_VERSION_URL }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -34,7 +34,7 @@ jobs:
       # (One entry per version did not notice a roll-back to an older version: A → B → A ran no tests.)
       - name: Last version seen
         id: last
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .deploy-version
           key: deploy-version-none
@@ -51,7 +51,7 @@ jobs:
           printf '%s' "$FP" > .deploy-version
       - name: Remember this version
         if: steps.cmp.outputs.state != 'same'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .deploy-version
           key: deploy-version-${{ github.run_id }}-${{ github.run_attempt }}
