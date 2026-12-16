@@ -30,9 +30,11 @@ if (!suite) {
 // A suite can name its browsers (e.g. the mobile suite); QA_BROWSERS from the command line wins.
 const browsers = process.env.QA_BROWSERS || (suite.browsers ?? []).join(',');
 console.log(`▶ Suite "${name}" → playwright test --grep "${suite.grep}" ${rest.join(' ')}${browsers ? ` (browsers: ${browsers})` : ''}`);
-const result = spawnSync('npx', ['playwright', 'test', '--grep', suite.grep, ...rest], {
+// Node runs Playwright's own cli directly (no shell): a grep with | or spaces can't be split or run as a command.
+const cli = path.resolve(__dirname, '..', 'node_modules', '@playwright', 'test', 'cli.js');
+const result = spawnSync(process.execPath, [cli, 'test', '--grep', suite.grep, ...rest], {
   stdio: 'inherit',
   env: { ...process.env, ...(browsers ? { QA_BROWSERS: browsers } : {}) },
-  shell: process.platform === 'win32',
+  shell: false,
 });
 process.exit(result.status ?? 1);

@@ -37,7 +37,11 @@ export class LoginPage extends BasePage {
     await this.open();
     this.log.info(`log in as ${email.replace(/(.).*@/, '$1…@')}`);
     const pw = this.page.locator('input[type="password"]').filter({ visible: true });
-    if (!(await pw.count())) {
+    // Wait for the form itself (slow pages), then give the password field a moment: only when it still
+    // isn't there is it a two-step sign-in (checking at once took slow one-step pages for two-step ones).
+    await expect(this.firstEmail.or(pw.first()), 'the sign-in form should show (check LOGIN_PATH)').toBeVisible({ timeout: 20_000 });
+    const oneStep = await pw.first().waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
+    if (!oneStep) {
       // two-step: email → Next → password
       await this.firstEmail.fill(email);
       await this.next.click();

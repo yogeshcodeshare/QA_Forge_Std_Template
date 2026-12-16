@@ -17,7 +17,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { lastLocalResults, loadProject, ROOT, type Results } from './core';
+import { cleanPassed, lastLocalResults, loadProject, ROOT, type Results } from './core';
 
 export interface Alert {
   title: string;
@@ -49,7 +49,7 @@ export function buildAlert(r: Results, ctx: { project: string; suite: string; si
   const ok = t.failed === 0 && ran > 0;
   const qaForge = ctx.label?.startsWith('QA Forge · ');
   const why = qaForge ? 'started in QA Forge' : WHY[ctx.event ?? ''] ?? ctx.event ?? '';
-  const title = `${ok ? '✅' : '❌'} ${ctx.project} · ${ctx.suite}${why ? ` (${why})` : ''}: ${ran ? `${t.passed + t.flaky}/${ran} passed` : 'no tests ran'}${t.failed ? `, ${t.failed} failed` : ''}`;
+  const title = `${ok ? '✅' : '❌'} ${ctx.project} · ${ctx.suite}${why ? ` (${why})` : ''}: ${ran ? `${cleanPassed(t)}/${ran} passed` : 'no tests ran'}${t.failed ? `, ${t.failed} failed` : ''}`;
   const lines: string[] = [`Site: ${ctx.site}`];
   if (t.flaky) lines.push(`${t.flaky} flaky (passed on a retry)`);
   if (t.skipped) lines.push(`${t.skipped} skipped`);

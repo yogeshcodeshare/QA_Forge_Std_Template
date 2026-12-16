@@ -4,6 +4,7 @@ import * as path from 'path';
 import { env, hasUser } from '../config/env';
 import { HomePage, LoginPage } from '../pages';
 import { blockedRequest, PAY_PATH } from './production-guard';
+import { closeMarketingPopups } from './popups';
 
 type Pages = {
   homePage: HomePage;
@@ -60,17 +61,21 @@ export const test = base.extend<Pages, Workers>({
     async ({ browser }, use, workerInfo) => {
       let pending: Promise<string> | null = null;
       const signIn = async (): Promise<string> => {
-        const file = path.join(AUTH_DIR, `user-${workerInfo.parallelIndex}.json`);
+        // One saved session per site (staging and production cookies never mix) and per worker.
+        const origin = new URL(env.baseUrl).origin;
+        const site = origin.replace(/^https?:\/\//, '').replace(/[^a-z0-9.-]+/gi, '_');
+        const file = path.join(AUTH_DIR, `${site}-user-${workerInfo.parallelIndex}.json`);
         const who = `${file}.user`;
-        // Reuse a fresh session of the same account (less than 20 minutes old) instead of signing in again.
-        const fresh = fs.existsSync(file) && fs.existsSync(who) && fs.readFileSync(who, 'utf8') === env.user.email && Date.now() - fs.statSync(file).mtimeMs < 20 * 60_000;
+        const owner = `${env.user.email} ${origin}`;
+        // Reuse a fresh session of the same account on the same site (less than 20 minutes old) instead of signing in again.
+        const fresh = fs.existsSync(file) && fs.existsSync(who) && fs.readFileSync(who, 'utf8') === owner && Date.now() - fs.statSync(file).mtimeMs < 20 * 60_000;
         if (!fresh) {
           fs.mkdirSync(AUTH_DIR, { recursive: true });
           const ctx = await browser.newContext({ baseURL: env.baseUrl, locale: env.locale });
           try {
             await new LoginPage(await ctx.newPage()).login(env.user.email, env.user.password);
             await ctx.storageState({ path: file });
-            fs.writeFileSync(who, env.user.email);
+            fs.writeFileSync(who, owner);
           } finally {
             await ctx.close();
           }
@@ -81,6 +86,14 @@ export const test = base.extend<Pages, Workers>({
     },
     { scope: 'worker' },
   ],
+  /** Marketing pop-ups (spin-to-win, newsletter) are closed when they cover the page; tag @popup to keep them. */
+  page: async ({ page }, use, testInfo) => {
+    if (!testInfo.tags.includes('@popup')) {
+      await closeMarketingPopups(page);
+      page.context().on('page', (p) => void closeMarketingPopups(p).catch(() => undefined));
+    }
+    await use(page);
+  },
   storageState: async ({ storageState, authState }, use, testInfo) => {
     if (!testInfo.tags.includes('@auth')) return use(storageState);
     testInfo.skip(!hasUser(), NO_USER);

@@ -10,7 +10,7 @@ import * as path from 'path';
 import { aiConfigured, askLLM } from '../src/ai/llm';
 
 type PwResult = { status: string; duration: number; error?: { message?: string }; retry: number };
-type PwTest = { projectName: string; results: PwResult[]; status: string };
+type PwTest = { projectName: string; results: PwResult[]; status: string; expectedStatus?: string };
 type PwSpec = { title: string; file: string; tags?: string[]; tests: PwTest[] };
 type PwSuite = { title: string; specs?: PwSpec[]; suites?: PwSuite[] };
 type PwReport = { suites: PwSuite[]; stats: { startTime: string; duration: number } };
@@ -21,7 +21,8 @@ type Row = {
   file: string;
   project: string;
   tags: string[];
-  status: 'passed' | 'failed' | 'flaky' | 'skipped';
+  /** known-bug: test.fail() and the site still fails it (not a pass, not a new failure). */
+  status: 'passed' | 'failed' | 'flaky' | 'skipped' | 'known-bug';
   durationMs: number;
   error?: string;
   aiNote?: string;
@@ -44,7 +45,7 @@ function collect(suite: PwSuite, rows: Row[]): void {
     for (const t of spec.tests) {
       const last = t.results[t.results.length - 1];
       const status: Row['status'] =
-        t.status === 'skipped' ? 'skipped' : t.status === 'flaky' ? 'flaky' : t.status === 'expected' ? 'passed' : 'failed';
+        t.status === 'skipped' ? 'skipped' : t.status === 'flaky' ? 'flaky' : t.status === 'expected' ? (t.expectedStatus === 'failed' ? 'known-bug' : 'passed') : 'failed';
       rows.push({
         id: spec.title.match(/^TC-[A-Z0-9]+(?:-[A-Z0-9]+)?-\d{3}/)?.[0] ?? '',
         title: spec.title,
@@ -73,15 +74,16 @@ async function main(): Promise<void> {
   }
 
   const count = (s: Row['status']): number => rows.filter((r) => r.status === s).length;
-  const totals = { total: rows.length, passed: count('passed'), failed: count('failed'), flaky: count('flaky'), skipped: count('skipped') };
+  const totals = { total: rows.length, passed: count('passed'), failed: count('failed'), flaky: count('flaky'), skipped: count('skipped'), knownBug: count('known-bug') };
   const out = { startedAt: report.stats.startTime, durationMs: report.stats.duration, totals, rows };
 
   fs.writeFileSync(path.join(root, 'results', 'summary.json'), JSON.stringify(out, null, 2));
 
-  const icon = { passed: '✅', failed: '❌', flaky: '⚠️', skipped: '⏭️' } as const;
+  const icon = { passed: '✅', failed: '❌', flaky: '⚠️', skipped: '⏭️', 'known-bug': '🐞' } as const;
   const md = [
-    `## Test results: ${totals.passed}/${totals.total} passed` +
+    `## Test results: ${totals.passed}/${totals.total - totals.skipped} passed` +
       (totals.failed ? `, ${totals.failed} failed` : '') +
+      (totals.knownBug ? `, ${totals.knownBug} known bug${totals.knownBug > 1 ? 's' : ''}` : '') +
       (totals.flaky ? `, ${totals.flaky} flaky` : ''),
     '',
     '| ID | Test | Project | Status | Time |',

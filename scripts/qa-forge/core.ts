@@ -237,7 +237,8 @@ export interface CaseResult {
 }
 
 export interface Results {
-  totals: { total: number; passed: number; failed: number; flaky: number; skipped: number };
+  /** passed includes knownBug (a known bug failing as expected is Playwright's "expected"); see cleanPassed(). */
+  totals: { total: number; passed: number; failed: number; flaky: number; skipped: number; knownBug?: number };
   cases: CaseResult[];
 }
 
@@ -291,12 +292,20 @@ export function parseResults(json: { suites?: PwSuite[] }): Results {
   };
   json.suites?.forEach(visit);
   const n = (st: CaseResult['status']): number => cases.filter((c) => c.status === st).length;
-  return { totals: { total: cases.length, passed: n('passed'), failed: n('failed'), flaky: n('flaky'), skipped: n('skipped') }, cases };
+  return { totals: { total: cases.length, passed: n('passed'), failed: n('failed'), flaky: n('flaky'), skipped: n('skipped'), knownBug: cases.filter((c) => c.knownBug && c.status === 'passed').length }, cases };
+}
+
+/**
+ * One counting rule (same as the extension): only clean passes count as passed. A known bug (the test checks the
+ * expected behaviour and the site still fails it) and a flaky test (passed only on a retry) are shown apart.
+ */
+export function cleanPassed(t: Results['totals']): number {
+  return t.passed - (t.knownBug ?? 0);
 }
 
 export function summaryText(r: Results, header = ''): string {
   const t = r.totals;
-  const lines = [`${header}${t.passed + t.flaky}/${t.total - t.skipped} passed${t.failed ? `, ${t.failed} failed` : ''}${t.flaky ? `, ${t.flaky} flaky (passed on retry)` : ''}${t.skipped ? `, ${t.skipped} skipped` : ''}.`];
+  const lines = [`${header}${cleanPassed(t)}/${t.total - t.skipped} passed${t.failed ? `, ${t.failed} failed` : ''}${t.knownBug ? `, ${t.knownBug} known bug${t.knownBug > 1 ? 's' : ''}` : ''}${t.flaky ? `, ${t.flaky} flaky (passed on retry)` : ''}${t.skipped ? `, ${t.skipped} skipped` : ''}.`];
   for (const c of r.cases.filter((x) => x.status === 'failed')) lines.push(`✗ ${c.title} [${c.browser}]: ${c.reason}${c.error ? `\n    ${c.error.split('\n').slice(0, 4).join('\n    ')}` : ''}`);
   for (const c of r.cases.filter((x) => x.status === 'flaky')) lines.push(`≈ ${c.title} [${c.browser}]: passed only on a retry.`);
   for (const c of r.cases.filter((x) => x.knownBug && x.status === 'passed')) lines.push(`🐞 ${c.title}: known bug still there (${c.knownBug}).`);
