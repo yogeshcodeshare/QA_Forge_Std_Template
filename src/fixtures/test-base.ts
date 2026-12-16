@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { env, hasUser } from '../config/env';
 import { HomePage, LoginPage } from '../pages';
+import { blockedRequest, PAY_PATH } from './production-guard';
 
 type Pages = {
   homePage: HomePage;
@@ -33,6 +34,28 @@ const NO_USER = 'Needs a test account: set TEST_USER_EMAIL and TEST_USER_PASSWOR
  * @auth tests are skipped with a clear reason, never failed. Other tests stay anonymous (no login at all).
  */
 export const test = base.extend<Pages, Workers>({
+  /**
+   * Production guard (defence in depth): on the live site, a request that would place an order, pay or move money
+   * is stopped in the browser and the test fails with the reason, even if the test was not tagged @payment.
+   * Reading pages, search, sign-in and cart requests are not touched. See src/fixtures/production-guard.ts.
+   */
+  context: async ({ context }, use, testInfo) => {
+    const stopped: string[] = [];
+    if (env.production) {
+      const watch = (u: URL): boolean => PAY_PATH.test(u.pathname + u.search) || /graphql|gql|\/api\//i.test(u.pathname);
+      await context.route(watch, async (route) => {
+        const r = route.request();
+        const why = blockedRequest(r.method(), r.url(), r.postData(), env.networkAllow);
+        if (!why) return route.fallback();
+        stopped.push(why);
+        testInfo.annotations.push({ type: 'production-guard', description: why });
+        await route.abort('blockedbyclient');
+      });
+    }
+    await use(context);
+    // the test fails with the reason (the site itself would only show a vague error)
+    if (stopped.length) throw new Error(`Production guard stopped ${stopped[0]}. Run this test on a test environment (BASE_URL), never on the live site.`);
+  },
   authState: [
     async ({ browser }, use, workerInfo) => {
       let pending: Promise<string> | null = null;
