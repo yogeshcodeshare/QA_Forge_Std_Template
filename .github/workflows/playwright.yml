@@ -72,6 +72,17 @@ jobs:
       BASE_URL: ${{ inputs.base_url || github.event.client_payload.base_url || vars.BASE_URL }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
       TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      # One test account per environment (optional): TEST_USER_EMAIL_QA beats TEST_USER_EMAIL when testing "qa".
+      TEST_USER_EMAIL_QA: ${{ secrets.TEST_USER_EMAIL_QA }}
+      TEST_USER_PASSWORD_QA: ${{ secrets.TEST_USER_PASSWORD_QA }}
+      TEST_USER_EMAIL_DEV: ${{ secrets.TEST_USER_EMAIL_DEV }}
+      TEST_USER_PASSWORD_DEV: ${{ secrets.TEST_USER_PASSWORD_DEV }}
+      TEST_USER_EMAIL_STAGING: ${{ secrets.TEST_USER_EMAIL_STAGING }}
+      TEST_USER_PASSWORD_STAGING: ${{ secrets.TEST_USER_PASSWORD_STAGING }}
+      TEST_USER_EMAIL_UAT: ${{ secrets.TEST_USER_EMAIL_UAT }}
+      TEST_USER_PASSWORD_UAT: ${{ secrets.TEST_USER_PASSWORD_UAT }}
+      TEST_USER_EMAIL_PREPROD: ${{ secrets.TEST_USER_EMAIL_PREPROD }}
+      TEST_USER_PASSWORD_PREPROD: ${{ secrets.TEST_USER_PASSWORD_PREPROD }}
       LOGIN_PATH: ${{ vars.LOGIN_PATH }}
       # G8: test values from the site team (empty = the tests that need them are skipped)
       TEST_OTP: ${{ secrets.TEST_OTP }}

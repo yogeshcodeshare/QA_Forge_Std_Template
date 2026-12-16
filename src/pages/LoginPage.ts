@@ -19,15 +19,31 @@ export class LoginPage extends BasePage {
     super(page, 'LoginPage');
     // Look only inside the form that has the password field (pages often have a newsletter email box too).
     const form = page.locator('form').filter({ has: page.locator('input[type="password"]') }).first();
-    this.email = form.getByRole('textbox', { name: /e-?mail|user ?name|login|phone|mobile/i }).first();
+    // Any language: English, Arabic, French, Spanish, German, Hindi words for user / sign in.
+    const USER = /e-?mail|user ?name|user ?id|login|phone|mobile|البريد|الجوال|اسم المستخدم|courriel|identifiant|correo|usuario|benutzer|ईमेल/i;
+    const SUBMIT = /^\s*(sign ?in|log ?in|login|continue|submit|next|تسجيل الدخول|دخول|متابعة|التالي|se connecter|connexion|suivant|iniciar sesión|entrar|siguiente|anmelden|weiter|लॉग इन)\s*$/i;
+    this.email = form.getByRole('textbox', { name: USER }).or(form.locator('input[type="email"], input[autocomplete="username"]')).first();
     this.password = form.locator('input[type="password"]').first();
-    this.submit = form.getByRole('button', { name: /^(sign in|log ?in|login|continue|submit)$/i }).first();
+    this.submit = form.getByRole('button', { name: SUBMIT }).or(form.locator('button[type="submit"], input[type="submit"]')).first();
+    // Two-step sign-in (email first, password on the next screen): the first form has no password field yet.
+    this.firstEmail = page.getByRole('textbox', { name: USER }).or(page.locator('input[type="email"], input[autocomplete="username"]')).filter({ visible: true }).first();
+    this.next = page.getByRole('button', { name: SUBMIT }).or(page.locator('button[type="submit"]')).filter({ visible: true }).first();
   }
+
+  private readonly firstEmail: Locator;
+  private readonly next: Locator;
 
   async login(email: string, password: string): Promise<void> {
     await this.open();
     this.log.info(`log in as ${email.replace(/(.).*@/, '$1…@')}`);
-    await this.email.fill(email);
+    const pw = this.page.locator('input[type="password"]').filter({ visible: true });
+    if (!(await pw.count())) {
+      // two-step: email → Next → password
+      await this.firstEmail.fill(email);
+      await this.next.click();
+      await expect(pw.first(), 'the password field should appear after the email step').toBeVisible({ timeout: 20_000 });
+      if (await this.email.isVisible().catch(() => false)) await this.email.fill(email);
+    } else await this.email.fill(email);
     await this.password.fill(password);
     await this.submit.click();
     await this.expectLoggedIn();
