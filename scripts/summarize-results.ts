@@ -46,7 +46,7 @@ function collect(suite: PwSuite, rows: Row[]): void {
       const status: Row['status'] =
         t.status === 'skipped' ? 'skipped' : t.status === 'flaky' ? 'flaky' : t.status === 'expected' ? 'passed' : 'failed';
       rows.push({
-        id: spec.title.match(/^TC-[A-Z]+-\d{3}/)?.[0] ?? '',
+        id: spec.title.match(/^TC-[A-Z0-9]+(?:-[A-Z0-9]+)?-\d{3}/)?.[0] ?? '',
         title: spec.title,
         file: spec.file,
         project: t.projectName,
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
     '',
     '| ID | Test | Project | Status | Time |',
     '|---|---|---|---|---|',
-    ...rows.map((r) => `| ${r.id || '-'} | ${r.title.replace(/^TC-[A-Z]+-\d{3}\s*/, '').replace(/\|/g, '/')} | ${r.project} | ${icon[r.status]} ${r.status} | ${(r.durationMs / 1000).toFixed(1)}s |`),
+    ...rows.map((r) => `| ${r.id || '-'} | ${r.title.replace(/^TC-[A-Z0-9]+(?:-[A-Z0-9]+)?-\d{3}\s*/, '').replace(/\|/g, '/')} | ${r.project} | ${icon[r.status]} ${r.status} | ${(r.durationMs / 1000).toFixed(1)}s |`),
     ...rows
       .filter((r) => r.status === 'failed')
       .map((r) => `\n<details><summary>❌ ${r.title}</summary>\n\n\`\`\`\n${r.error ?? ''}\n\`\`\`\n${r.aiNote ? `\n**AI note:** ${r.aiNote}\n` : ''}</details>`),

@@ -133,7 +133,7 @@ export function findCases(p: Project, f: CaseFilter = {}): TestCase[] {
   );
 }
 
-const ID = /^TC-[A-Z0-9]+-\d+$/;
+const ID = /^TC-[A-Z0-9]+(?:-[A-Z0-9]+)?-\d+$/;
 
 export interface RunRequest {
   /** A suite name from suites.json … */
@@ -276,7 +276,7 @@ export function parseResults(json: { suites?: PwSuite[] }): Results {
         const err = last?.error?.message ? shortError(last.error.message) : undefined;
         const fail = t.annotations?.find((a) => a.type === 'fail');
         cases.push({
-          id: /^(TC-[A-Z0-9]+-\d+)/.exec(spec.title)?.[1] ?? '',
+          id: /^(TC-[A-Z0-9]+(?:-[A-Z0-9]+)?-\d+)/.exec(spec.title)?.[1] ?? '',
           title: spec.title,
           browser: t.projectName,
           status,

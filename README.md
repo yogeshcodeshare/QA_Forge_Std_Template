@@ -62,16 +62,18 @@ npm test
 
 ## The test-case standard
 
+Ids: `TC-<PAGE>-<FEATURE>-<NNN>`, e.g. `TC-HOME-SEARCH-003` (letters and digits, numbered per page + feature; `GEN` when there is no feature). Older ids like `TC-HOME-007` stay valid; QA Forge's Library can rename them once and keeps the old id as `legacyId`.
+
 ```jsonc
-// testcases/cart/TC-CART-001.json
-{ "id": "TC-CART-001", "title": "Add item to cart", "page": "cart", "feature": "add-to-cart",
+// testcases/cart/TC-CART-ADDTOCART-001.json
+{ "id": "TC-CART-ADDTOCART-001", "title": "Add item to cart", "page": "cart", "feature": "add-to-cart",
   "priority": "p0", "suites": ["sanity","regression"], "automation": "automated",
   "spec": "tests/cart/cart.spec.ts", "steps": ["…"], "expected": "…" }
 ```
 
 ```ts
 // tests/cart/cart.spec.ts
-test('TC-CART-001 Add item to cart',
+test('TC-CART-ADDTOCART-001 Add item to cart',
   { tag: ['@sanity', '@regression', '@cart', '@add-to-cart', '@p0'] }, async ({ page, cartPage }) => {
   await visualStep(page, 'Add first product', async () => { /* … */ });
 });
@@ -167,7 +169,7 @@ The same project tools work without the extension, for scripts, other CI systems
 npm run qa -- info                                   # project, environments, suites
 npm run qa -- cases --suite sanity                   # find test cases (--page, --feature, --text, --manual)
 npm run qa -- plan --suite regression --env staging  # what would run, without running
-npm run qa -- run --ids TC-HOME-001,TC-SEARCH-001     # run on this PC (exit code 1 if anything failed)
+npm run qa -- run --ids TC-HOME-BANNER-001,TC-SEARCH-GEN-001     # run on this PC (exit code 1 if anything failed)
 npm run qa -- gh --suite sanity --wait               # run on GitHub Actions (needs `gh auth login` once)
 npm run qa -- gh-results <run id>
 npm run qa -- results                                # last run on this PC, with plain failure reasons
