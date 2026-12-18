@@ -19,9 +19,10 @@ test.describe('Home page', () => {
     await visualStep(page, 'Home page is open', async () => {
       await homePage.expectLoaded();
     });
+    // GAP-15: independent checks of one screen are soft, so one run reports every one that fails
     await visualStep(page, 'URL uses HTTPS and title names the store', async () => {
-      expect(new URL(page.url()).protocol).toBe('https:');
-      await expect(page).toHaveTitle(/LEGO/i);
+      expect.soft(new URL(page.url()).protocol, 'the page should use HTTPS').toBe('https:');
+      await expect.soft(page, 'the title should name the store').toHaveTitle(/LEGO/i);
     });
   });
 

@@ -1,0 +1,19 @@
+{
+  "id": "TC-SEARCH-004",
+  "title": "Search ignores upper and lower case (one test per data row)",
+  "page": "search",
+  "feature": "search",
+  "priority": "p2",
+  "suites": [
+    "regression"
+  ],
+  "automation": "automated",
+  "technique": "equivalence",
+  "spec": "examples/sample-shop/tests/search/search.spec.ts",
+  "steps": [
+    "Open the home page",
+    "Search each keyword from search-keywords.csv"
+  ],
+  "expected": "Every spelling lists the product",
+  "source": "manual-entry"
+}

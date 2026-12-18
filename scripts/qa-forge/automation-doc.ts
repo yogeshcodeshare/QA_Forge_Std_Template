@@ -57,7 +57,7 @@ const count = <T>(xs: T[], key: (x: T) => string): [string, number][] => {
 };
 /** The first sentence of a comment ("e.g." / "i.e." / "etc." don't end it; a closing ":" becomes "."). */
 function firstSentence(raw: string): string {
-  const text = raw.replace(/^(G\d+|Phase [\d.]+|M\d+|Plan \w+)[:)]\s*/i, '');
+  const text = raw.replace(/^(GAP-\d+|G\d+|Phase [\d.]+|M\d+|Plan \w+)[:)]\s*/i, '');
   const safe = text.replace(/\b(e\.g|i\.e|etc|vs)\./g, (m) => m.replace(/\./g, '\u2024'));
   const m = safe.match(/^(.+?\.)(\s|$)/);
   const out = (m ? m[1] : safe).replace(/\u2024/g, '.');
@@ -200,7 +200,9 @@ const FOLDER_INFO: Record<string, string> = {
   'src/fixtures': 'Fixtures: setup and cleanup for every test.',
   'src/pages': 'Page objects.',
   'src/rules': 'QA Forge rules library: reusable checks for generated tests.',
-  'src/utils': 'Utilities: logger, visual steps.',
+  'src/utils': 'Utilities: logger, visual steps, combined UI actions, error kinds.',
+  'src/constants': 'Shared timeouts, assertion messages and tags.',
+  'src/data': 'Test data made on the fly (factory) and data rows for data-driven tests.',
   testcases: 'Test cases as JSON, one file per case.',
   tests: 'Playwright tests, one folder per page.',
   'test-data': 'Test data.',
@@ -305,7 +307,7 @@ function rulesLibrary(): string[][] {
   return [...src.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => [m[1], docBefore(src, m.index ?? 0) || RULE_INFO[m[1]] || '–']);
 }
 function utilities(): string[][] {
-  return [...files('src/utils', /\.ts$/), ...files('src/config', /\.ts$/), ...files('src/ai', /\.ts$/)].map((f) => [f, headerOf(read(f)) || '–']);
+  return [...files('src/utils', /\.ts$/), ...files('src/constants', /\.ts$/), ...files('src/data', /\.ts$/), ...files('src/config', /\.ts$/), ...files('src/ai', /\.ts$/)].map((f) => [f, headerOf(read(f)) || '–']);
 }
 function envSettings(): string[] {
   const src = read('src/config/env.ts');

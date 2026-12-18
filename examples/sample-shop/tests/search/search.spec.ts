@@ -1,6 +1,8 @@
 import { test, expect } from '../../fixtures';
 import { visualStep } from '../../../../src/utils/visualStep';
+import * as path from 'path';
 import data from '../../data.json';
+import { dataRows } from '../../../../src/data/rows';
 
 test.describe('Search', () => {
   test.beforeEach(async ({ homePage }) => {
@@ -48,4 +50,19 @@ test.describe('Search', () => {
       await expect(searchPage.productCards).toHaveCount(0);
     });
   });
+
+  // GAP-16: data-driven: one test per row of search-keywords.csv, so each spelling passes or fails on its own
+  for (const row of dataRows('search-keywords', path.resolve(__dirname, '../..'))) {
+    test(`TC-SEARCH-004 Search "${row.keyword}" lists ${row.expectedProduct}`, { tag: ['@regression', '@search', '@p2'] }, async ({ page, homePage, searchPage }) => {
+      // Arrange: home page open (beforeEach); the keyword from the data row
+      // Act
+      await visualStep(page, `Search "${row.keyword}"`, async () => {
+        await homePage.search(row.keyword);
+      });
+      // Assert
+      await visualStep(page, 'Results page lists the product', async () => {
+        await expect(searchPage.productLink(new RegExp(row.expectedProduct, 'i')).first()).toBeVisible();
+      });
+    });
+  }
 });

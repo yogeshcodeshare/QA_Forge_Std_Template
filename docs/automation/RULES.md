@@ -49,6 +49,11 @@ You can change the three sections below. Keep the markers (`<!-- … -->`) as th
 9. **Production safety.** Tests that pay or place orders are tagged `@payment` and never run on production; tests that change real data are tagged `@destructive`. The production guard blocks payment requests on the live site anyway.
 10. **Independent tests.** Each test runs on its own, in any order and in parallel. No test depends on another test's result.
 11. **Clean code.** `npm run verify` (TypeScript strict, ESLint with the Playwright plugin, test case check) must pass before a change is merged.
+12. **Shared values and helpers, not copies.** Timeouts and assertion messages from `src/constants`; combined actions (pick a suggestion, custom drop-down, price as a number, a block that loads late) from `src/utils/ui.ts`; data made on the fly (unique e-mail, person, address) from `src/data/factory.ts`, on test environments only.
+13. **Clear failures.** Page objects throw the error kinds in `src/utils/errors.ts` (setup missing, site changed, bad data, production guard), so the report says what kind of problem it is and what to do.
+14. **Soft checks for one screen.** Independent checks of the same screen (fields of a form, parts of a card) use `expect.soft`, so one run reports every one that fails.
+15. **Data-driven tests.** Rows in `test-data/<name>.csv` or `.json`; `dataRows('<name>')` makes one test per row, all with the same test case id.
+16. **Test design.** Each rule gets a positive case, plus negative, boundary, equivalence, state and error cases where they apply; the test case records its `technique`.
 <!-- framework-rules:end -->
 
 <!-- how-to:start -->
