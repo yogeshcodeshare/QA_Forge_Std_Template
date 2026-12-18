@@ -180,6 +180,11 @@ jobs:
         if: always()
         run: npx tsx scripts/summarize-results.ts --ai || true
 
+      # Phase 4b: Allure report (one HTML file) and its PDF, uploaded with the results; QA Forge shows them
+      - name: Allure report
+        if: always()
+        run: npm run report:allure:pdf || true
+
       # G2: a short summary to Slack / Teams / Discord / Telegram / e-mail (only the channels whose secrets are
       # set; by default only when something failed: see scripts/qa-forge/notify.ts). Never fails the run.
       - name: Alerts
@@ -209,5 +214,6 @@ jobs:
             results/
             playwright-report/
             test-results/
+            allure-report/
           retention-days: 14
           if-no-files-found: warn

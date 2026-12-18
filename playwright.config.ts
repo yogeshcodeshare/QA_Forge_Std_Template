@@ -35,6 +35,8 @@ export default defineConfig({
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
     ['json', { outputFile: 'results/results.json' }],
+    // Allure results for `npm run report:allure` (HTML) and `npm run report:allure:pdf` (PDF)
+    ['allure-playwright', { resultsDir: 'allure-results', detail: true, suiteTitle: true }],
   ],
 
   use: {

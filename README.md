@@ -27,6 +27,8 @@ npm test
 | `npm run suites:list` | List suites |
 | `npm run test:headed` / `test:ui` | Watch the browser / interactive UI mode |
 | `npm run report` | HTML report (step screenshots; video and trace on failure) |
+| `npm run report:allure` | Allure report of the last run: one HTML file, `allure-report/index.html` (Node 22.18+, no Java) |
+| `npm run report:allure:pdf` | The Allure HTML plus a PDF of the same results, `allure-report/<Project>-Test-Report.pdf` |
 | `npm run summary` / `summary:ai` | Pass/Fail table in `results/summary.json` + `.md` (`:ai` adds a likely-cause note per failure) |
 | `npm run verify` | Typecheck + lint + test-case ↔ spec link check |
 | `npm run example:shop` | Run the sample shop reference example |

@@ -87,3 +87,13 @@ test('the API client only reads on production', async () => {
     (env as { production: boolean }).production = was;
   }
 });
+
+test('Allure PDF rows: the last try counts, a pass after a failure is flaky', async () => {
+  // Arrange
+  const { rowsOf } = await import('../scripts/qa-forge/allure-report');
+  const r = (status: string, stop: number, historyId = 'a') => ({ uuid: `${historyId}${stop}`, historyId, name: `T ${historyId}`, status, start: stop - 1000, stop, labels: [{ name: 'parentSuite', value: 'chromium' }, { name: 'subSuite', value: 'search' }] });
+  // Act
+  const rows = rowsOf([r('failed', 1), r('passed', 2), r('failed', 3, 'b')]);
+  // Assert
+  assert.deepEqual(rows.map((x) => [x.name, x.status, x.tries, x.suite]), [['T a', 'flaky', 2, 'search'], ['T b', 'failed', 1, 'search']]);
+});
