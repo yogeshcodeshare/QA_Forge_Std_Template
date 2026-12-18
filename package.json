@@ -27,8 +27,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "aaa": "tsx scripts/qa-forge/aaa.ts",
     "doc:automation": "tsx scripts/qa-forge/automation-doc.ts",
-    "verify": "npm run typecheck && npm run lint && npm run testcases:validate"
+    "verify": "npm run typecheck && npm run lint && npm run testcases:validate && npm run aaa"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

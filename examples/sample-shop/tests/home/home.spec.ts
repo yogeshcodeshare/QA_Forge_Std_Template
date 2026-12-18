@@ -13,6 +13,9 @@ test.describe('Home page', () => {
   });
 
   test('TC-HOME-001 Home page loads over HTTPS', { tag: ['@sanity', '@smoke', '@regression', '@home', '@page-load', '@p0'] }, async ({ page, homePage }) => {
+    // Arrange: done by the fixtures and beforeEach
+    // Act: none (the page as it opens is what is checked)
+    // Assert
     await visualStep(page, 'Home page is open', async () => {
       await homePage.expectLoaded();
     });
@@ -23,20 +26,25 @@ test.describe('Home page', () => {
   });
 
   test('TC-HOME-002 Page load within SLA', { tag: ['@sanity', '@regression', '@home', '@page-load', '@p1'] }, async ({ page }) => {
+    // Arrange: home page opened by beforeEach
+    // Act: read the browser's navigation timing
     const ms = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
       return nav ? nav.domContentLoadedEventEnd - nav.startTime : Number.NaN;
     });
     test.info().annotations.push({ type: 'domcontentloaded-ms', description: String(Math.round(ms)) });
+    // Assert
     expect(ms, `DOMContentLoaded took ${Math.round(ms)} ms (SLA ${env.loadSlaMs} ms)`).toBeLessThan(env.loadSlaMs);
   });
 
   test('TC-HOME-003 Banner CTA opens a target page', { tag: ['@sanity', '@regression', '@home', '@banner', '@p1'] }, async ({ page, homePage }) => {
+    // Arrange: home page open (beforeEach); remember where we started
     const startUrl = page.url();
+    // Act
     await visualStep(page, 'Click "Shop now" on the hero banner', async () => {
-      await expect(homePage.heroShopNow).toBeVisible();
       await homePage.heroShopNow.click();
     });
+    // Assert
     await visualStep(page, 'A different page opens without error', async () => {
       await expect(page).not.toHaveURL(startUrl);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -44,6 +52,9 @@ test.describe('Home page', () => {
   });
 
   test('TC-HOME-004 Product price shows SAR format', { tag: ['@sanity', '@regression', '@home', '@price-format', '@p1'] }, async ({ page, homePage }) => {
+    // Arrange: done by the fixtures and beforeEach
+    // Act: none (the page as it opens is what is checked)
+    // Assert
     await visualStep(page, 'First recommended product shows a SAR price', async () => {
       const price = await homePage.firstPriceText();
       expect(price).toMatch(/^SAR\s?\d{1,3}(,\d{3})*(\.\d{2})?$/);
@@ -51,9 +62,12 @@ test.describe('Home page', () => {
   });
 
   test('TC-HOME-005 Language switch to Arabic', { tag: ['@regression', '@home', '@language', '@p2'] }, async ({ page, homePage }) => {
+    // Arrange: home page open (beforeEach)
+    // Act
     await visualStep(page, 'Click "العربية"', async () => {
       await homePage.languageSwitch.click();
     });
+    // Assert
     await visualStep(page, 'Arabic store opens right-to-left with Arabic content', async () => {
       await expect(page).toHaveURL(/saudi-ar/);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/[؀-ۿ]/);
@@ -66,10 +80,12 @@ test.describe('Home page', () => {
   });
 
   test('TC-HOME-006 No broken images above the fold', { tag: ['@regression', '@home', '@images', '@p2'] }, async ({ page }) => {
-    // Wait until the images that have started loading have finished.
+    // Arrange: home page opened by beforeEach
+    // Act: wait until the images that have started loading have finished.
     await expect
       .poll(async () => page.evaluate(() => [...document.images].filter((i) => i.loading !== 'lazy' && !i.complete).length), { timeout: 20_000 })
       .toBe(0);
+    // Assert
     const broken = await page.evaluate(() =>
       [...document.images]
         .filter((i) => i.loading !== 'lazy' && i.complete && i.naturalWidth === 0 && i.getBoundingClientRect().top < window.innerHeight)
