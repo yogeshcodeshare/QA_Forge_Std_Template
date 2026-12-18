@@ -11,6 +11,7 @@ If this is the **template repo itself** (`QA_Forge_Std_Template`), change only f
 4. Carry tags: suite tags (`@sanity` / `@smoke` / `@regression`), `@<page>`, `@<feature>`, `@<p0|p1|p2>`.
 5. Have a matching `testcases/<page>/TC-<PAGE>-<FEATURE>-<NNN>.json` that follows `testcases/testcase.schema.json`, with `automation: "automated"` and `spec` pointing at the file.
 6. Wrap user-visible steps in `visualStep(page, '<step>', async () => { … })` for per-step screenshots.
+7. Follow **AAA**: one `// Arrange` section (open the page, data, sign-in), one `// Act` section (the user actions), one `// Assert` section (the checks), each step in `visualStep`. No going back and forth between Act and Assert.
 
 ## Locators
 - Use `getByRole` → `getByLabel` → `getByText` → `getByTestId`. Use CSS/XPath only when nothing else works.

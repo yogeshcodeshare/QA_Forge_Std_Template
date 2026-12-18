@@ -27,6 +27,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "doc:automation": "tsx scripts/qa-forge/automation-doc.ts",
     "verify": "npm run typecheck && npm run lint && npm run testcases:validate"
   },
   "devDependencies": {
