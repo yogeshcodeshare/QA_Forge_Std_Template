@@ -2,13 +2,14 @@ import { test as base, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { env, hasUser } from '../config/env';
-import { HomePage, LoginPage } from '../pages';
+import { HomePage, LoginPage, SearchResultsPage } from '../pages';
 import { blockedRequest, PAY_PATH } from './production-guard';
 import { closeMarketingPopups } from './popups';
 
 type Pages = {
   homePage: HomePage;
   loginPage: LoginPage;
+  searchPage: SearchResultsPage;
   /**
    * G8: a value only the site team can give (a test OTP, a test card on staging, a CAPTCHA test key…).
    * Read from .env / GitHub secrets; when it isn't set, the test is skipped with the reason, never failed.
@@ -112,6 +113,9 @@ export const test = base.extend<Pages, Workers>({
   },
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+  searchPage: async ({ page }, use) => {
+    await use(new SearchResultsPage(page));
   },
 });
 

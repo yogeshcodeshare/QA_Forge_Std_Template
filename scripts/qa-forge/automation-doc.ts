@@ -199,6 +199,7 @@ const FOLDER_INFO: Record<string, string> = {
   'src/config': 'Configuration: base URL, environment, settings from .env.',
   'src/fixtures': 'Fixtures: setup and cleanup for every test.',
   'src/pages': 'Page objects.',
+  'src/components': 'Components: parts shown on many pages (header, search box), used by the page objects.',
   'src/rules': 'QA Forge rules library: reusable checks for generated tests.',
   'src/utils': 'Utilities: logger, visual steps, combined UI actions, error kinds.',
   'src/constants': 'Shared timeouts, assertion messages and tags.',
@@ -240,8 +241,8 @@ function folderTree(): string {
   return lines.join('\n');
 }
 
-function pageObjects(): string[][] {
-  return files('src/pages', /\.ts$/)
+function pageObjects(dir = 'src/pages'): string[][] {
+  return files(dir, /\.ts$/)
     .filter((f) => !f.endsWith('index.ts'))
     .flatMap((f) => {
       const src = read(f);
@@ -429,6 +430,9 @@ function buildSections(): Section[] {
       { table: { head: ['Fixture', 'What it does'], rows: fx } },
       { h3: 'Page objects' },
       pages.length ? { table: { head: ['Page object', 'Extends', 'Actions', 'About'], rows: pages } } : { p: 'No page objects yet.' },
+      ...(pageObjects('src/components').length
+        ? [{ h3: 'Components (parts shown on many pages)' } as Block, { table: { head: ['Component', 'Extends', 'Actions', 'About'], rows: pageObjects('src/components') } } as Block]
+        : []),
       { h3: `Rules library (${rules.length} reusable steps and checks)` },
       rules.length ? { table: { head: ['Function', 'What it does'], rows: rules } } : { p: 'Not present.' },
       { h3: 'Utilities' },

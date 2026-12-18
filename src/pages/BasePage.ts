@@ -1,10 +1,11 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { Logger } from '../utils/logger';
 
 /**
  * Parent of every page object.
- * Rules: locators are readonly fields, actions are methods, and assertions stay in tests
- * (except small `expectLoaded()` checks that confirm the page opened).
+ * Rules (GAP-14): locators are readonly fields, actions are methods that return data or the next page object,
+ * and checks stay in the tests. The one exception is `expectLoaded()`, which confirms the page opened.
+ * Parts shown on many pages (header, search box) are components in src/components, not copied into each page.
  * Prefer getByRole / getByText / getByTestId over CSS. Recorded CSS selectors are a last resort.
  */
 export abstract class BasePage {
@@ -48,15 +49,7 @@ export abstract class BasePage {
       }
     }
   }
-
-  async expectUrlContains(fragment: string | RegExp): Promise<void> {
-    await expect(this.page).toHaveURL(typeof fragment === 'string' ? new RegExp(escapeRegExp(fragment)) : fragment);
-  }
 }
 
 const CONSENT_BOX =
   '[id*="cookie" i],[class*="cookie" i],[id*="consent" i],[class*="consent" i],[id*="gdpr" i],[class*="gdpr" i],[id*="onetrust" i],[class*="onetrust" i],[id*="didomi" i],[class*="cmp" i],[id*="usercentrics" i],[aria-label*="cookie" i],[aria-label*="consent" i],[aria-describedby*="cookie" i]';
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}

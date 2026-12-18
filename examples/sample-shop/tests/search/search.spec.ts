@@ -18,7 +18,7 @@ test.describe('Search', () => {
     });
     // Assert
     await visualStep(page, 'Results page lists the product', async () => {
-      await searchPage.expectResultsFor(keyword);
+      await expect(searchPage.heading).toContainText(keyword);
       await expect(searchPage.productLink(new RegExp(expectedProduct, 'i')).first()).toBeVisible();
     });
   });
