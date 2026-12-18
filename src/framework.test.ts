@@ -66,26 +66,40 @@ test('error kinds tell setup problems from site changes', () => {
   assert.match(e.message, /TEST_OTP is not set → Set it in \.env/);
 });
 
-test('the API client only reads on production', async () => {
+test('the API client only reads on production, judged by the address it calls', async () => {
   // Arrange
   const { ApiClient } = await import('./api/ApiClient');
-  const { env } = await import('./config/env');
+  const { env, isProduction } = await import('./config/env');
   const { ProductionGuardError } = await import('./utils/errors');
   const calls: string[] = [];
   const request = { fetch: async (p: string, o: { method: string }) => (calls.push(`${o.method} ${p}`), { status: () => 200, ok: () => true, url: () => p }) };
   const api = new ApiClient(request as never);
-  const was = env.production;
-  (env as { production: boolean }).production = true;
+  const live = env.baseUrl; // the project's own website: production
+  const staging = 'https://staging.shop-under-test.example/';
   try {
-    // Act
+    // Act: on the live site, then on a test site that calls the live site by its full address
     await api.get('/products');
-    const write = api.post('/cart', { sku: 1 });
+    const writeLive = api.post('/cart', { sku: 1 });
+    (env as { baseUrl: string }).baseUrl = staging;
+    await api.post('/cart', { sku: 2 });
+    const writeLiveFromStaging = api.post(new URL('/cart', live).href, { sku: 3 });
     // Assert
-    await assert.rejects(write, ProductionGuardError);
-    assert.deepEqual(calls, ['GET /products']);
+    assert.equal(isProduction(live), true);
+    await assert.rejects(writeLive, ProductionGuardError);
+    await assert.rejects(writeLiveFromStaging, ProductionGuardError);
+    assert.deepEqual(calls, ['GET /products', 'POST /cart']);
   } finally {
-    (env as { production: boolean }).production = was;
+    (env as { baseUrl: string }).baseUrl = live;
   }
+});
+
+test('Allure PDF rows: an "unknown" result is counted as broken', async () => {
+  // Arrange
+  const { rowsOf } = await import('../scripts/qa-forge/allure-report');
+  // Act
+  const rows = rowsOf([{ uuid: 'u1', historyId: 'u', name: 'T u', status: 'unknown', start: 0, stop: 1, labels: [] }]);
+  // Assert
+  assert.equal(rows[0].status, 'broken');
 });
 
 test('Allure PDF rows: the last try counts, a pass after a failure is flaky', async () => {

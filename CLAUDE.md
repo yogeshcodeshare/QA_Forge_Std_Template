@@ -16,6 +16,8 @@ If this is the **template repo itself** (`QA_Forge_Std_Template`), change only f
 ## Locators
 - Use `getByRole` → `getByLabel` → `getByText` → `getByTestId`. Use CSS/XPath only when nothing else works.
 - Put locators in page objects (`src/pages/*Page.ts`, extending `BasePage`). Don't scatter them in specs.
+- Parts shown on many pages (header, search box, mini-cart) are components in `src/components` (`SiteHeader`, `SearchBox`); page objects use them instead of copying locators.
+- Page methods return data or the next page object (`homePage.searchFor('…')` gives the results page). Checks (`expect`) stay in the tests; the only check inside a page object is `expectLoaded()`.
 - Never use `waitForTimeout`, `force: true`, or `test.only` (lint fails).
 
 ## Data and secrets
@@ -23,9 +25,11 @@ If this is the **template repo itself** (`QA_Forge_Std_Template`), change only f
 - Never commit `.env`, real passwords, tokens, OTPs, or personal data.
 - Never automate a real payment or real order on production. Stop before "Place Order".
 - A test that needs a signed-in user gets the `@auth` tag (it then starts signed in). Never log in inside the test, and never hard-code an account.
+- Unique test data comes from `src/data/factory.ts` (seeded, test environments only); one test per CSV row uses `src/data/rows.ts`. Fixed texts and timeouts are in `src/constants`.
+- Prepare or clean data through the `api` fixture (`src/api/ApiClient.ts`); on the live site it only reads. What the user sees is still checked in the browser.
 
 ## Before you finish
-Run `npm run verify` (typecheck + lint + test-case links) and the tests you touched. Both must pass.
+Run `npm run verify` (typecheck + lint + test-case links + AAA check + framework tests) and the tests you touched. Both must pass. Reports: `npm run report` (Playwright) or `npm run report:allure` / `report:allure:pdf` (Allure HTML and PDF).
 
 ## Playwright agents (planner → generator → healer)
 - **Planner:** explores the app from `tests/seed.spec.ts` and writes a Markdown plan into `specs/`. Ask it to also list the test-case ids and tags it intends to use.

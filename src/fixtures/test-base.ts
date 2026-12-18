@@ -129,9 +129,10 @@ export const test = base.extend<Pages, Workers>({
   testLog: [
     // eslint-disable-next-line no-empty-pattern -- Playwright fixtures take their dependencies as the first argument
     async ({}, use, testInfo) => {
-      takeLogLines(); // start clean
+      // lines logged before this test (beforeAll, worker setup) go to its log too: a failing beforeAll still has one
+      const before = takeLogLines().map((l) => `(setup) ${l}`);
       await use();
-      const lines = takeLogLines();
+      const lines = [...before, ...takeLogLines()];
       if (lines.length) await testInfo.attach('log', { body: lines.join('\n'), contentType: 'text/plain' });
     },
     { auto: true },

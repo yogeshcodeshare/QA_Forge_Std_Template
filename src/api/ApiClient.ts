@@ -1,12 +1,14 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { env } from '../config/env';
+import { env, isProduction } from '../config/env';
 import { ProductionGuardError, SiteChangedError } from '../utils/errors';
 import { Logger } from '../utils/logger';
 
 /**
  * GAP-8: calls the site's API with Playwright's request context (no browser): prepare or clean test data on a
  * test environment, or check a link or endpoint answers. Base address = BASE_URL.
- * Production guard: on the live site only reading (GET / HEAD) is allowed; anything that writes is refused.
+ * Production guard: on the live site only reading (GET / HEAD) is allowed; anything that writes is refused. The
+ * address actually called decides (a full URL to the live site is refused even when BASE_URL is a test site).
+ * Playwright's own `request` / `page.request` have no such guard: use this client for anything that writes.
  */
 export class ApiClient {
   private readonly log = new Logger('ApiClient');
@@ -14,7 +16,14 @@ export class ApiClient {
   constructor(private readonly request: APIRequestContext) {}
 
   private guard(method: string, path: string): void {
-    if (env.production && !['GET', 'HEAD'].includes(method)) {
+    if (['GET', 'HEAD'].includes(method)) return;
+    let target: string;
+    try {
+      target = new URL(path, env.baseUrl).href;
+    } catch {
+      target = env.baseUrl;
+    }
+    if (isProduction(target)) {
       throw new ProductionGuardError(`${method} ${path} would change data on the live site`);
     }
   }

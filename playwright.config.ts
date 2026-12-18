@@ -1,17 +1,18 @@
+import { existsSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { env } from './src/config/env';
 
 const isCI = !!process.env.CI;
 
 // Allure results only when allure-playwright is installed (projects made before it still run without it).
-const hasAllure = (() => {
-  try {
-    require.resolve('allure-playwright');
-    return true;
-  } catch {
-    return false;
-  }
-})();
+// A file check, not require.resolve: it works in ES-module projects too ("type": "module").
+const hasAllure = existsSync(join(process.cwd(), 'node_modules', 'allure-playwright', 'package.json'));
+// Each test run starts with an empty allure-results: results of earlier runs would show as retries or flaky
+// tests in the report. Only in the main process of a real run (not in workers, not for --list).
+if (hasAllure && !process.env.TEST_WORKER_INDEX && process.argv.includes('test') && !process.argv.includes('--list')) {
+  rmSync(join(process.cwd(), 'allure-results'), { recursive: true, force: true });
+}
 
 // The browsers a run uses. QA_BROWSERS (set by QA Forge, e.g. "chromium,mobile-safari") runs every chosen test in
 // each of them. Without it: Desktop Chrome, plus Mobile Chrome for tests tagged @mobile.
