@@ -23,9 +23,10 @@ This folder holds the project's **Web Automation Document** (`<Project>-Web-Auto
 12. Test data (names only).
 13. CI/CD workflows, commands and reports (Playwright HTML, Allure HTML and PDF).
 14. AI agents.
-15. Project kit (from `.qa-forge/kit.json`: kit version and the kit files the team changed).
-16. Framework rules (from this file).
-17. How-to guides (from this file).
+15. Site tour (from `.qa-forge/tour.json`, when the tester did the tour): areas, page objects, shared parts.
+16. Project kit (from `.qa-forge/kit.json`: kit version and the kit files the team changed).
+17. Framework rules (from this file).
+18. How-to guides (from this file).
 
 A chapter appears only when the project has what it describes (no components → no Components table), so the document fits each project.
 

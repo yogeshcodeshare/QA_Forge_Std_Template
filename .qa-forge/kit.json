@@ -3,8 +3,8 @@
   "by": "QA Forge",
   "changedByTeam": [],
   "files": {
-    "docs/automation/RULES.md": "1c5dac88603d",
-    "scripts/qa-forge/automation-doc.ts": "d7aac525fc5b",
+    "docs/automation/RULES.md": "3a57d8661fff",
+    "scripts/qa-forge/automation-doc.ts": "197080bd16a8",
     "scripts/qa-forge/core.ts": "c452b52af5a8",
     "scripts/qa-forge/aaa.ts": "83cb3ab2b1b8",
     "scripts/qa-forge/allure-report.ts": "5fd5a13e274d",

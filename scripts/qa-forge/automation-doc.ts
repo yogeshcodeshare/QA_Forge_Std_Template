@@ -533,6 +533,17 @@ function buildSections(): Section[] {
       '**Rules for AI:** CLAUDE.md (same rules as this document).',
     ] }] });
 
+  const tour = readJson<{ areas?: Record<string, { name: string; start: string; recorded: string; elements: string[]; pageObject: string }>; shared?: string[] }>('.qa-forge/tour.json', {});
+  if (tour.areas && Object.keys(tour.areas).length) {
+    s.push({
+      title: 'Site tour',
+      blocks: [
+        { p: 'The tester walked the website area by area with QA Forge. Each area became a page object (`src/pages/tour/`) and a planner prompt (`.claude/prompts/`).' },
+        { table: { head: ['Area', 'Starts at', 'Recorded', 'Page object', 'Elements'], rows: Object.values(tour.areas).map((a) => [a.name, `\`${a.start}\``, a.recorded, a.pageObject, String(a.elements.length)]) } },
+        ...(tour.shared?.length ? [{ p: `Shared parts (seen in two or more areas, \`src/components/TourShared.ts\`): ${tour.shared.slice(0, 20).join(', ')}` } as Block] : []),
+      ],
+    });
+  }
   const kit = readJson<{ kit?: number; changedByTeam?: string[]; files?: Record<string, string> }>('.qa-forge/kit.json', {});
   if (kit.kit) {
     s.push({
