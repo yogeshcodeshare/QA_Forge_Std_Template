@@ -1,0 +1,25 @@
+{
+  "kit": 3,
+  "by": "QA Forge",
+  "changedByTeam": [],
+  "files": {
+    "docs/automation/RULES.md": "1c5dac88603d",
+    "scripts/qa-forge/automation-doc.ts": "d7aac525fc5b",
+    "scripts/qa-forge/core.ts": "c452b52af5a8",
+    "scripts/qa-forge/aaa.ts": "83cb3ab2b1b8",
+    "scripts/qa-forge/allure-report.ts": "5fd5a13e274d",
+    "allurerc.mjs": "82161255f3d3",
+    ".github/workflows/automation-doc.yml": "2f881f87d80b",
+    "src/components/BaseComponent.ts": "c7b9febb9320",
+    "src/components/SearchBox.ts": "37e541646201",
+    "src/components/SiteHeader.ts": "bca2e2960fd0",
+    "src/components/index.ts": "5ed5f0828205",
+    "src/api/ApiClient.ts": "8ae31968f7f5",
+    "src/constants/index.ts": "d82b2ee0d6ad",
+    "src/data/factory.ts": "50fffd960a2a",
+    "src/data/rows.ts": "766feec0e211",
+    "src/utils/ui.ts": "7067dd32edab",
+    "src/utils/errors.ts": "9a100f6345df",
+    "src/utils/logger.ts": "abfe54e18932"
+  }
+}
