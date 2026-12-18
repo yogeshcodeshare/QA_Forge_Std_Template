@@ -1,6 +1,6 @@
 # My Project Web Automation Document
 
-> Built from the repository on 2026-12-18 (commit 0fb5d68). Do not edit: run `npm run doc:automation`. Rules: docs/automation/RULES.md.
+> Built from the repository on 2026-12-18 (commit 0ea0f7e). Do not edit: run `npm run doc:automation`. Rules: docs/automation/RULES.md.
 
 ## Contents
 
