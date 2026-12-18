@@ -99,6 +99,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Allure (Phase 4b): projects made before it get the two packages for this run only
+      - run: npm ls allure-playwright allure >/dev/null 2>&1 || npm i --no-save allure-playwright@^3.16.0 allure@^3.34.1
 
       # Inputs are passed as environment variables, never pasted into the script,
       # so a crafted suite name or grep can't run shell commands.

@@ -3,6 +3,16 @@ import { env } from './src/config/env';
 
 const isCI = !!process.env.CI;
 
+// Allure results only when allure-playwright is installed (projects made before it still run without it).
+const hasAllure = (() => {
+  try {
+    require.resolve('allure-playwright');
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
 // The browsers a run uses. QA_BROWSERS (set by QA Forge, e.g. "chromium,mobile-safari") runs every chosen test in
 // each of them. Without it: Desktop Chrome, plus Mobile Chrome for tests tagged @mobile.
 // PW_CHANNEL=chrome runs the Chrome ones in the installed Google Chrome (QA Forge Runner sets it when Playwright's
@@ -36,7 +46,7 @@ export default defineConfig({
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
     ['json', { outputFile: 'results/results.json' }],
     // Allure results for `npm run report:allure` (HTML) and `npm run report:allure:pdf` (PDF)
-    ['allure-playwright', { resultsDir: 'allure-results', detail: true, suiteTitle: true }],
+    ...(hasAllure ? [['allure-playwright', { resultsDir: 'allure-results', detail: true, suiteTitle: true }] as const] : []),
   ],
 
   use: {
