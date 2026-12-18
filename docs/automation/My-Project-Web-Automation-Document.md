@@ -1,6 +1,6 @@
 # My Project Web Automation Document
 
-> Built from the repository on 2026-12-18 (commit 571019a). Do not edit: run `npm run doc:automation`. Rules: docs/automation/RULES.md.
+> Built from the repository on 2026-12-18 (commit 15ce7cb). Do not edit: run `npm run doc:automation`. Rules: docs/automation/RULES.md.
 
 ## Contents
 
@@ -47,7 +47,7 @@ This document describes the automated testing of **My Project**. It is built fro
 
 | Tool | Version | Used for |
 | --- | --- | --- |
-| Node.js | >=20 | Runs Playwright and the scripts. |
+| Node.js | >=22.18 | Runs Playwright and the scripts. |
 | @eslint/js | 9.39.0 | ESLint recommended JavaScript rules. |
 | @playwright/test | 1.57.0 | Test framework and runner: browsers, auto-waiting, assertions, fixtures, reports, trace and video. |
 | @types/node | 22.10.0 | Node.js types for TypeScript. |
