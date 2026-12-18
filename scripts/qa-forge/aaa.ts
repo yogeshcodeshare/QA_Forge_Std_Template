@@ -86,7 +86,7 @@ function fixTest(body: string[], indent: string, hook = false): string[] | null 
       continue;
     }
     // test.fail / test.fixme / let page = start / const d = … are allowed before the steps
-    if (!blocks.length && /^\s*(test\.(fail|fixme|skip)\(|let page = |const d = )/.test(l)) {
+    if (!blocks.length && /^\s*(test\.(fail|fixme|skip|slow)\(|let page = |const d = )/.test(l)) {
       pendingFrom = -1;
       continue;
     }
