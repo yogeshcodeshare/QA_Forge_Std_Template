@@ -55,6 +55,9 @@ You can change the three sections below. Keep the markers (`<!-- … -->`) as th
 14. **Soft checks for one screen.** Independent checks of the same screen (fields of a form, parts of a card) use `expect.soft`, so one run reports every one that fails.
 15. **Data-driven tests.** Rows in `test-data/<name>.csv` or `.json`; `dataRows('<name>')` makes one test per row, all with the same test case id.
 16. **Test design.** Each rule gets a positive case, plus negative, boundary, equivalence, state and error cases where they apply; the test case records its `technique`.
+17. **API for setup, not for checks the user sees.** The `api` fixture (`src/api/ApiClient.ts`, Playwright's request) prepares or cleans test data on test environments; on production it only reads. What the user sees is still checked in the browser.
+18. **Logs in the report.** Page objects and components log with `Logger`; each test's log is attached to its report entry automatically.
+19. **Generated tests use the locator and keyword layers.** Tests QA Forge writes from a recording keep a page's locators in `src/pages/locators/<page>.locators.ts` (with recorded backups); tests from an AI plan call the rules library (`src/rules`). Hand-written tests use the page objects and components.
 <!-- framework-rules:end -->
 
 <!-- how-to:start -->

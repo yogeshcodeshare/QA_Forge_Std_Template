@@ -65,3 +65,25 @@ test('error kinds tell setup problems from site changes', () => {
   assert.deepEqual(kinds, ['setup', 'other']);
   assert.match(e.message, /TEST_OTP is not set → Set it in \.env/);
 });
+
+test('the API client only reads on production', async () => {
+  // Arrange
+  const { ApiClient } = await import('./api/ApiClient');
+  const { env } = await import('./config/env');
+  const { ProductionGuardError } = await import('./utils/errors');
+  const calls: string[] = [];
+  const request = { fetch: async (p: string, o: { method: string }) => (calls.push(`${o.method} ${p}`), { status: () => 200, ok: () => true, url: () => p }) };
+  const api = new ApiClient(request as never);
+  const was = env.production;
+  (env as { production: boolean }).production = true;
+  try {
+    // Act
+    await api.get('/products');
+    const write = api.post('/cart', { sku: 1 });
+    // Assert
+    await assert.rejects(write, ProductionGuardError);
+    assert.deepEqual(calls, ['GET /products']);
+  } finally {
+    (env as { production: boolean }).production = was;
+  }
+});

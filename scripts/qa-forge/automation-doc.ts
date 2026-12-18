@@ -199,6 +199,7 @@ const FOLDER_INFO: Record<string, string> = {
   'src/config': 'Configuration: base URL, environment, settings from .env.',
   'src/fixtures': 'Fixtures: setup and cleanup for every test.',
   'src/pages': 'Page objects.',
+  'src/api': 'API helper on Playwright request: test data on test environments; reads only on production.',
   'src/components': 'Components: parts shown on many pages (header, search box), used by the page objects.',
   'src/rules': 'QA Forge rules library: reusable checks for generated tests.',
   'src/utils': 'Utilities: logger, visual steps, combined UI actions, error kinds.',
@@ -308,7 +309,7 @@ function rulesLibrary(): string[][] {
   return [...src.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => [m[1], docBefore(src, m.index ?? 0) || RULE_INFO[m[1]] || '–']);
 }
 function utilities(): string[][] {
-  return [...files('src/utils', /\.ts$/), ...files('src/constants', /\.ts$/), ...files('src/data', /\.ts$/), ...files('src/config', /\.ts$/), ...files('src/ai', /\.ts$/)].map((f) => [f, headerOf(read(f)) || '–']);
+  return [...files('src/utils', /\.ts$/), ...files('src/api', /\.ts$/), ...files('src/constants', /\.ts$/), ...files('src/data', /\.ts$/), ...files('src/config', /\.ts$/), ...files('src/ai', /\.ts$/)].map((f) => [f, headerOf(read(f)) || '–']);
 }
 function envSettings(): string[] {
   const src = read('src/config/env.ts');
