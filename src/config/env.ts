@@ -46,7 +46,7 @@ const TEST_WORD = /^(staging|stage|stg|dev|develop|qa|test|testing|uat|preview|s
  * anything else is production unless its host clearly names a test environment (qa.shop.com, uat-shop.example.com).
  * The site name or ending never counts: shop.qa (Qatar), dev.to and demo-shop.com are production.
  */
-export function isProduction(url: string): boolean {
+function isProduction(url: string): boolean {
   const hostOf = (u: string): string => {
     try {
       return new URL(u).hostname.toLowerCase();

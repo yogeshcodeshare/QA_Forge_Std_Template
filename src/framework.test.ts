@@ -69,27 +69,29 @@ test('error kinds tell setup problems from site changes', () => {
 test('the API client only reads on production, judged by the address it calls', async () => {
   // Arrange
   const { ApiClient } = await import('./api/ApiClient');
-  const { env, isProduction } = await import('./config/env');
+  const { env } = await import('./config/env');
   const { ProductionGuardError } = await import('./utils/errors');
   const calls: string[] = [];
   const request = { fetch: async (p: string, o: { method: string }) => (calls.push(`${o.method} ${p}`), { status: () => 200, ok: () => true, url: () => p }) };
   const api = new ApiClient(request as never);
   const live = env.baseUrl; // the project's own website: production
+  const wasProduction = env.production;
   const staging = 'https://staging.shop-under-test.example/';
+  const setSite = (baseUrl: string, production: boolean): void => void Object.assign(env, { baseUrl, production });
   try {
     // Act: on the live site, then on a test site that calls the live site by its full address
     await api.get('/products');
     const writeLive = api.post('/cart', { sku: 1 });
-    (env as { baseUrl: string }).baseUrl = staging;
+    setSite(staging, false);
     await api.post('/cart', { sku: 2 });
     const writeLiveFromStaging = api.post(new URL('/cart', live).href, { sku: 3 });
     // Assert
-    assert.equal(isProduction(live), true);
+    assert.equal(wasProduction, true);
     await assert.rejects(writeLive, ProductionGuardError);
     await assert.rejects(writeLiveFromStaging, ProductionGuardError);
     assert.deepEqual(calls, ['GET /products', 'POST /cart']);
   } finally {
-    (env as { baseUrl: string }).baseUrl = live;
+    setSite(live, wasProduction);
   }
 });
 
