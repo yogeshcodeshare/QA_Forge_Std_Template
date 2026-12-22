@@ -1,6 +1,6 @@
 # My Project Web Automation Document
 
-> Built from the repository on 2026-12-18 (commit 15ce7cb). Do not edit: run `npm run doc:automation`. Rules: docs/automation/RULES.md.
+> Built from the repository on 2026-12-22 (commit 5850821). Do not edit: run `npm run doc:automation`. Rules: docs/automation/RULES.md.
 
 ## Contents
 
@@ -179,7 +179,7 @@ tsconfig.json                 TypeScript settings (strict).
 | SearchBox | BaseComponent | submit, type | The site's search box (in the header on most sites). |
 | SiteHeader | BaseComponent | – | The header shown on every page: logo, search, sign-in, cart. |
 
-### Rules library (49 reusable steps and checks)
+### Rules library (51 reusable steps and checks)
 
 | Function | What it does |
 | --- | --- |
@@ -197,7 +197,9 @@ tsconfig.json                 TypeScript settings (strict).
 | pageKind | Tell what kind of page is open: product, category, search, home or other. |
 | heading | The main heading of the page. |
 | productNames | The product names shown on the page. |
-| landsOnPath | The page's path is exactly this (under the site's base path; query ignored). |
+| isChangingPart | A path part that changes on every visit (a sign-in page's "/referer/<the previous page, encoded>", session tokens, UUIDs, long hex ids): it matches any value of the same kind. |
+| samePagePath | Same page path, where parts that change on every visit may differ (trailing / ignored). |
+| landsOnPath | – |
 | expectPageKind | Check the page is of this kind (e.g. a product page). |
 | headingContains | Check the main heading contains this text. |
 | categoryHasProducts | Check a category or search page lists products. |
